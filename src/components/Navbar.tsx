@@ -1,0 +1,105 @@
+import { useState, useEffect } from 'react';
+import { Menu, X, Sparkles } from 'lucide-react';
+import { BRAND_CONFIG } from '../config';
+
+const NAV_LINKS = [
+  { label: 'الفكرة', href: '#idea' },
+  { label: 'البرنامج', href: '#program' },
+  { label: 'آلية العمل', href: '#journey' },
+  { label: 'حاسبة الأرباح', href: '#earnings' },
+  { label: 'عن DXN', href: '#about-dxn' },
+  { label: 'الأسئلة الشائعة', href: '#faq' },
+];
+
+export function Navbar() {
+  const [scrolled, setScrolled] = useState(false);
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  return (
+    <header
+      className={`fixed top-0 right-0 left-0 z-40 transition-all duration-300 ${
+        scrolled
+          ? 'bg-[#120826]/82 shadow-[0_12px_40px_rgba(6,2,18,0.65)] backdrop-blur-xl border-b border-[#D8CEF2]/12'
+          : 'bg-transparent'
+      }`}
+    >
+      <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
+        {/* Brand Identity */}
+        <a href="#hero" className="flex items-center gap-3 group">
+          <div className="relative h-11 w-11 overflow-hidden rounded-full border border-[#D4AF37]/50 bg-[#180B33] shadow-[0_0_20px_rgba(212,175,55,0.3)] transition-transform duration-300 group-hover:scale-105">
+            <img
+              src={BRAND_CONFIG.logoPath}
+              alt={BRAND_CONFIG.ownerNameAr}
+              className="h-full w-full object-cover scale-110"
+            />
+          </div>
+          <div className="flex flex-col leading-tight">
+            <span className="font-display text-sm font-extrabold text-gold-gradient sm:text-base">
+              {BRAND_CONFIG.ownerNameAr}
+            </span>
+            <span className="text-[11px] font-medium text-[#D8CEF2]/75">
+              مبادرة ريادة الأعمال • DXN SMIP
+            </span>
+          </div>
+        </a>
+
+        {/* Desktop Links */}
+        <nav className="hidden items-center gap-6 lg:flex">
+          {NAV_LINKS.map((item) => (
+            <a
+              key={item.href}
+              href={item.href}
+              className="text-sm font-medium text-[#D8CEF2]/85 transition-colors hover:text-[#F5E09B]"
+            >
+              {item.label}
+            </a>
+          ))}
+        </nav>
+
+        {/* Direct Action CTA */}
+        <div className="flex items-center gap-3">
+          <a
+            href="#apply"
+            className="btn-gold inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-bold sm:px-5 sm:py-2.5 sm:text-sm"
+          >
+            <Sparkles className="h-4 w-4" />
+            <span>انضم الآن</span>
+          </a>
+
+          <button
+            type="button"
+            onClick={() => setOpen((v) => !v)}
+            aria-label="القائمة"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#D8CEF2]/20 bg-white/5 text-[#F4F0FC] lg:hidden"
+          >
+            {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+        </div>
+      </div>
+
+      {/* Mobile Drawer */}
+      {open && (
+        <div className="border-t border-[#D8CEF2]/12 bg-[#14092B]/96 px-5 py-4 backdrop-blur-2xl lg:hidden">
+          <div className="flex flex-col gap-3">
+            {NAV_LINKS.map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                onClick={() => setOpen(false)}
+                className="rounded-xl px-3 py-2.5 text-sm font-medium text-[#EFE9FA] transition-colors hover:bg-white/5 hover:text-[#F5E09B]"
+              >
+                {item.label}
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
+    </header>
+  );
+}

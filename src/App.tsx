@@ -1,0 +1,53 @@
+import { useState, useCallback } from 'react';
+import { ConstellationBackdrop } from './components/ConstellationBackdrop';
+import { ScrollGoldenPath } from './components/ScrollGoldenPath';
+import { Preloader } from './components/Preloader';
+import { Navbar } from './components/Navbar';
+import { ScrollytellingHero } from './components/ScrollytellingHero';
+import { TransformationSection } from './components/TransformationSection';
+import { ProgramBentoSection } from './components/ProgramBentoSection';
+import { JourneyNodesSection } from './components/JourneyNodesSection';
+import { EarningsSimulatorSection } from './components/EarningsSimulatorSection';
+import { RoadmapAndCasesSection } from './components/RoadmapAndCasesSection';
+import { FaqAndApplySection } from './components/FaqAndApplySection';
+import { FloatingWhatsApp } from './components/FloatingWhatsApp';
+
+export function App() {
+  const [loadProgress, setLoadProgress] = useState(0);
+  const [loaded, setLoaded] = useState(false);
+
+  const handleLoadProgress = useCallback((pct: number) => {
+    setLoadProgress(pct);
+  }, []);
+
+  const handleLoadComplete = useCallback(() => {
+    setLoadProgress(100);
+    setLoaded(true);
+  }, []);
+
+  return (
+    <div className="relative min-h-screen overflow-x-clip text-[#F4F0FC]">
+      <Preloader progress={loadProgress} done={loaded} />
+      <ConstellationBackdrop />
+      <ScrollGoldenPath />
+      <Navbar />
+
+      <main className="relative z-10">
+        <ScrollytellingHero
+          onLoadProgress={handleLoadProgress}
+          onLoadComplete={handleLoadComplete}
+        />
+        <TransformationSection />
+        <ProgramBentoSection />
+        <JourneyNodesSection />
+        <EarningsSimulatorSection />
+        <RoadmapAndCasesSection />
+        <FaqAndApplySection />
+      </main>
+
+      <FloatingWhatsApp />
+    </div>
+  );
+}
+
+export default App;
