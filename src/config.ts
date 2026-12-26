@@ -3,8 +3,8 @@ export const BRAND_CONFIG = {
   ownerNameEn: 'Khadeja Ibrahim',
   taglineEn: 'ENTREPRENEURSHIP',
   programNameAr: 'برنامج دعم المؤثرين من DXN (SMIP)',
-  // رقم واتساب المدربة خديجة (بدون علامة +) — يمكن تعديله في أي وقت وإضافة رمز الدولة مثل 971
-  whatsappNumber: '5010300070',
+  // رقم واتساب المدربة خديجة (مع رمز الدولة بدون علامة +)
+  whatsappNumber: '905010300070',
   logoPath: '/logo.jpg',
 };
 
