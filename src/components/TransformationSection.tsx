@@ -101,11 +101,11 @@ export function TransformationSection() {
   }, []);
   const { scrollYProgress } = useScroll({
     target: graphRef,
-    offset: ['start 85%', 'end 45%'],
+    offset: ['start 90%', 'center 55%'],
   });
 
-  const smipPathLength = useTransform(scrollYProgress, [0, 1], [0.05, 1]);
-  const adPathLength = useTransform(scrollYProgress, [0, 0.85], [0.05, 1]);
+  const smipPathLength = useTransform(scrollYProgress, [0, 0.88], [0.08, 1]);
+  const adPathLength = useTransform(scrollYProgress, [0, 0.78], [0.08, 1]);
 
   return (
     <section id="idea" className="relative z-10 py-14 sm:py-20 lg:py-28">
@@ -155,25 +155,18 @@ export function TransformationSection() {
                 </span>
               </div>
 
-              <div className="relative rounded-2xl border border-white/10 bg-[#0F0621]/85 p-4 pt-12 sm:p-6 sm:pt-12">
-                {/* Crisp HTML Badges (always readable on mobile & desktop, never shrunk by SVG viewBox) */}
-                <div className="pointer-events-none absolute top-3 right-3 z-10 sm:top-4 sm:right-5">
+              <div className="flex flex-col justify-between gap-3 rounded-2xl border border-white/10 bg-[#0F0621]/85 p-4 sm:p-6">
+                {/* Top Badge: نمو مستدام ومتراكم */}
+                <div className="flex justify-start">
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-[#10B981]/45 bg-[#10B981]/15 px-3 py-1 text-xs font-extrabold text-[#34D399] shadow-[0_0_18px_rgba(16,185,129,0.25)] backdrop-blur-md sm:px-3.5 sm:py-1.5 sm:text-sm">
                     <span className="h-2 w-2 rounded-full bg-[#10B981]" />
                     نمو مستدام ومتراكم ↑
                   </span>
                 </div>
 
-                <div className="pointer-events-none absolute top-[44%] left-3 z-10 sm:top-[38%] sm:left-6">
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D8CEF2]/30 bg-[#1B0D38]/90 px-3 py-1 text-xs font-bold text-[#EFE9FA] shadow-[0_6px_18px_rgba(0,0,0,0.45)] backdrop-blur-md sm:px-3.5 sm:py-1.5 sm:text-sm">
-                    <span className="h-2 w-2 rounded-full bg-[#9B8CC4]" />
-                    منشور واحد ثم يتوقف الدخل
-                  </span>
-                </div>
-
                 <svg
-                  viewBox="0 0 600 240"
-                  className="h-52 w-full overflow-visible sm:h-64"
+                  viewBox="0 0 600 220"
+                  className="h-44 w-full overflow-visible sm:h-56"
                   fill="none"
                 >
                   <defs>
@@ -192,7 +185,7 @@ export function TransformationSection() {
                   </defs>
 
                   {/* Subtle horizontal grid */}
-                  {[35, 90, 145, 200].map((y) => (
+                  {[25, 80, 135, 190].map((y) => (
                     <line
                       key={y}
                       x1="20"
@@ -206,7 +199,7 @@ export function TransformationSection() {
 
                   {/* Jagged Traditional Ad Line (peaks once, drops to zero) */}
                   <motion.path
-                    d="M 30 210 L 95 208 L 135 115 L 175 206 L 260 210 L 340 210 L 420 210 L 570 210"
+                    d="M 30 198 L 95 196 L 135 102 L 175 194 L 260 198 L 340 198 L 420 198 L 570 198"
                     stroke="rgba(184, 170, 224, 0.7)"
                     strokeWidth="3.2"
                     strokeDasharray="6 5"
@@ -217,7 +210,7 @@ export function TransformationSection() {
 
                   {/* Radiant Golden-Emerald SMIP Curve */}
                   <motion.path
-                    d="M 30 208 C 130 202, 210 175, 300 132 C 395 86, 480 52, 570 18"
+                    d="M 30 196 C 130 190, 210 164, 300 122 C 395 76, 480 42, 570 12"
                     stroke="url(#smipCurve)"
                     strokeWidth="5"
                     strokeLinecap="round"
@@ -225,6 +218,14 @@ export function TransformationSection() {
                     style={{ pathLength: smipPathLength }}
                   />
                 </svg>
+
+                {/* Bottom Badge: منشور واحد ثم يتوقف الدخل */}
+                <div className="flex justify-end">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D8CEF2]/30 bg-[#1B0D38]/90 px-3 py-1 text-xs font-bold text-[#EFE9FA] shadow-[0_6px_18px_rgba(0,0,0,0.45)] backdrop-blur-md sm:px-3.5 sm:py-1.5 sm:text-sm">
+                    <span className="h-2 w-2 rounded-full bg-[#9B8CC4]" />
+                    منشور واحد ثم يتوقف الدخل
+                  </span>
+                </div>
               </div>
             </div>
 
