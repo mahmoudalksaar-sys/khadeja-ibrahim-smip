@@ -6,6 +6,7 @@ import { Navbar } from './components/Navbar';
 import { ScrollytellingHero } from './components/ScrollytellingHero';
 import { TransformationSection } from './components/TransformationSection';
 import { ProgramBentoSection } from './components/ProgramBentoSection';
+import { StoreShowcaseSection } from './components/StoreShowcaseSection';
 import { JourneyNodesSection } from './components/JourneyNodesSection';
 import { EarningsSimulatorSection } from './components/EarningsSimulatorSection';
 import { RoadmapAndCasesSection } from './components/RoadmapAndCasesSection';
@@ -40,6 +41,7 @@ export function App() {
         />
         <TransformationSection />
         <ProgramBentoSection />
+        <StoreShowcaseSection />
         <JourneyNodesSection />
         <EarningsSimulatorSection />
         <RoadmapAndCasesSection />
