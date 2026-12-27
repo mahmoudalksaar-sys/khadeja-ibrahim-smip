@@ -13,18 +13,10 @@ const NAV_LINKS = [
 
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
-  const [showJoinCta, setShowJoinCta] = useState(false);
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => {
-      const y = window.scrollY;
-      setScrolled(y > 24);
-      // Show top "انضم الآن" button only after the user finishes exploring the scrollytelling stage
-      const heroEl = document.getElementById('hero');
-      const threshold = heroEl ? Math.max(heroEl.offsetHeight - window.innerHeight * 0.9, 1400) : 1800;
-      setShowJoinCta(y >= threshold);
-    };
+    const onScroll = () => setScrolled(window.scrollY > 24);
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
     return () => window.removeEventListener('scroll', onScroll);
@@ -71,23 +63,13 @@ export function Navbar() {
           ))}
         </nav>
 
-        {/* Actions: "انضم الآن" appears smoothly only after the scrollytelling experience */}
-        <div className="flex shrink-0 items-center gap-2.5">
-          {showJoinCta && (
-            <a
-              href="#apply"
-              className="btn-gold inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-bold whitespace-nowrap sm:px-5 sm:py-2.5 sm:text-sm"
-            >
-              <Sparkles className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-              <span>انضم الآن</span>
-            </a>
-          )}
-
+        {/* Mobile Menu Toggle only — keeps Coach Khadeja Ibrahim's full name & subtitle completely unobstructed */}
+        <div className="flex shrink-0 items-center lg:hidden">
           <button
             type="button"
             onClick={() => setOpen((v) => !v)}
             aria-label="القائمة"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#D8CEF2]/20 bg-white/5 text-[#F4F0FC] lg:hidden"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#D8CEF2]/20 bg-white/5 text-[#F4F0FC]"
           >
             {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
