@@ -198,6 +198,10 @@ export function ProgramBentoSection() {
                       {country}
                     </span>
                   ))}
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[#10B981]/45 bg-[#10B981]/15 px-3.5 py-1 text-xs font-extrabold text-[#34D399]">
+                    <Sparkles className="h-3 w-3" />
+                    باقي الدول قريباً
+                  </span>
                 </div>
               </div>
 
