@@ -4,9 +4,15 @@ import {
   Calendar,
   Award,
   CheckCircle2,
+  FileBadge,
+  ExternalLink,
 } from 'lucide-react';
 import { DxnOfficialLogo } from './DxnOfficialLogo';
 import { AnimatedCounter } from './AnimatedCounter';
+
+const DXN_CERTIFICATES_URL =
+  'https://drive.google.com/file/d/1IJ8L-B526pQCqtFPyKXLpLbl_JultfAU/view?usp=drivesdk';
+const DXN_OFFICIAL_SITE_URL = 'https://www.dxn2u.com/';
 
 const ROADMAP_PHASES = [
   {
@@ -148,16 +154,20 @@ export function RoadmapAndCasesSection() {
 
             <div className="flex flex-wrap items-center gap-3">
               {ISO_BADGES.map((badge) => (
-                <div
+                <a
                   key={badge.code}
-                  className="flex items-center gap-2.5 rounded-2xl border border-[#D4AF37]/35 bg-[#120826]/80 px-4 py-2.5"
+                  href={DXN_CERTIFICATES_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title="اضغط لاستعراض ملف الشهادات والجوائز الرسمية لشركة DXN"
+                  className="flex items-center gap-2.5 rounded-2xl border border-[#D4AF37]/35 bg-[#120826]/80 px-4 py-2.5 transition-all hover:border-[#F5E09B] hover:bg-[#231147]/80"
                 >
                   <Award className="h-5 w-5 text-[#F5E09B]" />
                   <div className="leading-tight">
                     <div className="font-display text-sm font-black text-[#F5E09B]">{badge.code}</div>
                     <div className="text-[11px] text-[#D8CEF2]/75">{badge.label}</div>
                   </div>
-                </div>
+                </a>
               ))}
             </div>
           </div>
@@ -183,6 +193,30 @@ export function RoadmapAndCasesSection() {
                 وتنطلق فلسفتنا من مفهوم <strong className="text-[#F5E09B]">الثراء الشامل</strong> الذي يجمع بين النمو المالي والشخصي والمهني والاجتماعي. رؤيتنا لا تقتصر على تسويق منتج، بل تتجاوز ذلك إلى صناعة فرص حقيقية، وتعزيز العلاقات، وتطوير قدرات الإنسان في بيئة أعمال عالمية.
               </p>
             </div>
+          </div>
+
+          {/* Official Certificates & Awards Action Bar */}
+          <div className="mt-6 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
+            <a
+              href={DXN_CERTIFICATES_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-gold inline-flex items-center justify-center gap-2.5 rounded-2xl px-6 py-3.5 text-sm font-extrabold sm:text-base"
+            >
+              <FileBadge className="h-5 w-5" />
+              <span>استعرض ملف الشهادات والجوائز الرسمية لـ DXN</span>
+              <ExternalLink className="h-4 w-4" />
+            </a>
+
+            <a
+              href={DXN_OFFICIAL_SITE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="glass-card inline-flex items-center justify-center gap-2 rounded-2xl px-5 py-3.5 text-xs font-bold text-[#EFE9FA] transition-all hover:border-[#D4AF37]/50 hover:text-[#F5E09B] sm:text-sm"
+            >
+              <span>الموقع الرسمي لشركة DXN</span>
+              <ExternalLink className="h-4 w-4 text-[#F5E09B]" />
+            </a>
           </div>
 
           {/* Global DXN Figures with Live Animated Counters */}
