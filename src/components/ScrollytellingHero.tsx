@@ -416,9 +416,14 @@ export function ScrollytellingHero({
                   </span>
                 </div>
 
-                <h1 className="font-display text-[clamp(1.65rem,5.2vw,3.15rem)] leading-[1.28] font-black text-white drop-shadow-[0_6px_28px_rgba(0,0,0,0.75)]">
-                  أنت تمتلك جمهوراً وتؤثر يومياً..{' '}
-                  <span className="text-gold-gradient mt-1 block">
+                <h1 className="font-hero text-right leading-[1.32] font-extrabold text-white drop-shadow-[0_6px_28px_rgba(0,0,0,0.75)]">
+                  <span className="block text-[clamp(1.65rem,6.2vw,3.1rem)]">
+                    أنت تمتلك جمهوراً
+                  </span>
+                  <span className="mt-0.5 block text-[clamp(1.5rem,5.6vw,2.85rem)] text-[#EFE9FA]/95">
+                    وتؤثر يومياً..
+                  </span>
+                  <span className="text-gold-gradient mt-2.5 block whitespace-nowrap text-[clamp(1.06rem,4.35vw,2.45rem)] font-black leading-[1.35]">
                     حوّل تأثيرك إلى مشروعك التجاري الخاص
                   </span>
                 </h1>

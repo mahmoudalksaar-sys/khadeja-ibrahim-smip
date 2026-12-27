@@ -1,7 +1,19 @@
+import { useEffect, useState } from 'react';
 import { MessageCircle } from 'lucide-react';
 import { buildWhatsAppUrl } from '../config';
 
 export function FloatingWhatsApp() {
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setVisible(window.scrollY > 360);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  if (!visible) return null;
+
   const href = buildWhatsAppUrl(
     'السلام عليكم أستاذة خديجة، أرغب بالتعرف أكثر على برنامج دعم المؤثرين من DXN (SMIP) وكيفية الانضمام.'
   );
