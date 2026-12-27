@@ -108,6 +108,7 @@ export function ScrollytellingHero({
   const sectionRef = useRef<HTMLElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const imagesRef = useRef<HTMLImageElement[]>([]);
+  const forceRedrawRef = useRef(true);
   const targetPRef = useRef(0);
   const currentPRef = useRef(0);
 
@@ -121,9 +122,13 @@ export function ScrollytellingHero({
     const isMobile = window.innerWidth < 768;
     const imgs: HTMLImageElement[] = new Array(TOTAL_FRAMES);
 
-    const handleOneDone = () => {
+    const handleOneDone = (idx0Based: number) => {
       if (cancelled) return;
       loaded += 1;
+      // Immediately trigger canvas redraw as soon as opening frames decode so y=0 is NEVER blank!
+      if (idx0Based <= 2 || loaded >= TOTAL_FRAMES) {
+        forceRedrawRef.current = true;
+      }
       const pct = Math.round((loaded / TOTAL_FRAMES) * 100);
       onLoadProgress(pct);
       if (loaded >= TOTAL_FRAMES) {
@@ -132,12 +137,13 @@ export function ScrollytellingHero({
     };
 
     for (let i = 1; i <= TOTAL_FRAMES; i++) {
+      const idx0 = i - 1;
       const img = new Image();
       img.decoding = 'async';
       img.src = frameUrl(i, isMobile);
-      img.onload = handleOneDone;
-      img.onerror = handleOneDone;
-      imgs[i - 1] = img;
+      img.onload = () => handleOneDone(idx0);
+      img.onerror = () => handleOneDone(idx0);
+      imgs[idx0] = img;
     }
     imagesRef.current = imgs;
 
@@ -227,27 +233,27 @@ export function ScrollytellingHero({
 
         ctx.drawImage(img, dx, dy, drawW, drawH);
 
-        // Luxury Royal-Purple Vignette
+        // Subtle luxury radial vignette (keeps coffee cup & phone crisp and luminous on desktop & mobile)
         const grad = ctx.createRadialGradient(
-          cw * 0.5,
+          cw * 0.42,
           ch * 0.48,
-          cw * 0.1,
+          cw * 0.14,
           cw * 0.5,
           ch * 0.5,
-          Math.max(cw, ch) * 0.72
+          Math.max(cw, ch) * 0.78
         );
-        grad.addColorStop(0, 'rgba(18, 8, 38, 0.2)');
-        grad.addColorStop(0.65, 'rgba(18, 8, 38, 0.54)');
-        grad.addColorStop(1, 'rgba(18, 8, 38, 0.88)');
+        grad.addColorStop(0, 'rgba(18, 8, 38, 0.08)');
+        grad.addColorStop(0.68, 'rgba(18, 8, 38, 0.36)');
+        grad.addColorStop(1, 'rgba(18, 8, 38, 0.78)');
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, cw, ch);
 
         // Seamless bottom fade into #120826
-        const bottomFade = ctx.createLinearGradient(0, ch * 0.6, 0, ch);
+        const bottomFade = ctx.createLinearGradient(0, ch * 0.68, 0, ch);
         bottomFade.addColorStop(0, 'rgba(18, 8, 38, 0)');
-        bottomFade.addColorStop(1, 'rgba(18, 8, 38, 0.95)');
+        bottomFade.addColorStop(1, 'rgba(18, 8, 38, 0.92)');
         ctx.fillStyle = bottomFade;
-        ctx.fillRect(0, ch * 0.6, cw, ch * 0.4);
+        ctx.fillRect(0, ch * 0.68, cw, ch * 0.32);
       }
     };
 
@@ -266,9 +272,10 @@ export function ScrollytellingHero({
         Math.max(0, Math.round(p * (TOTAL_FRAMES - 1)))
       );
 
-      if (frameIdx !== lastDrawnFrame || Math.abs(diff) > 0.0008) {
+      if (frameIdx !== lastDrawnFrame || Math.abs(diff) > 0.0008 || forceRedrawRef.current) {
         renderFrame(frameIdx, p);
         lastDrawnFrame = frameIdx;
+        forceRedrawRef.current = false;
       }
 
       uiSyncCounter += 1;
@@ -485,7 +492,7 @@ export function ScrollytellingHero({
               opacity: heroIntroOpacity,
               pointerEvents: heroIntroOpacity > 0.15 ? 'auto' : 'none',
             }}
-            className="absolute inset-0 z-20 flex flex-col justify-between bg-gradient-to-t from-[#120826]/95 via-[#120826]/65 to-[#120826]/35 px-4 pt-20 pb-5 transition-opacity duration-200 sm:bg-gradient-to-l sm:from-[#120826]/92 sm:via-[#120826]/58 sm:to-[#120826]/10 sm:px-8 sm:pt-24 sm:pb-6 lg:px-14"
+            className="absolute inset-0 z-20 flex flex-col justify-between bg-gradient-to-t from-[#120826]/92 via-[#120826]/52 to-[#120826]/22 px-4 pt-20 pb-5 transition-opacity duration-200 sm:bg-gradient-to-l sm:from-[#120826]/86 sm:via-[#120826]/42 sm:to-transparent sm:px-8 sm:pt-24 sm:pb-6 lg:px-14"
           >
             <div className="mx-auto flex w-full max-w-7xl flex-1 items-center">
               <div className="w-full max-w-3xl text-right">
