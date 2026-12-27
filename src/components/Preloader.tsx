@@ -8,15 +8,14 @@ interface PreloaderProps {
 }
 
 const GREETINGS = [
+  { text: 'مرحباً', lang: 'AR', final: false },
   { text: 'Hello', lang: 'EN', final: false },
+  { text: 'Merhaba', lang: 'TR', final: false },
   { text: 'Bonjour', lang: 'FR', final: false },
   { text: 'Hola', lang: 'ES', final: false },
-  { text: 'Merhaba', lang: 'TR', final: false },
   { text: 'Ciao', lang: 'IT', final: false },
   { text: 'Hallo', lang: 'DE', final: false },
   { text: 'こんにちは', lang: 'JP', final: false },
-  { text: '안녕하세요', lang: 'KR', final: false },
-  { text: 'Selamat Datang', lang: 'MY', final: false },
   { text: 'أهلاً بك', lang: 'AR', final: true },
 ];
 
