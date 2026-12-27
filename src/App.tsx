@@ -13,6 +13,7 @@ import { RoadmapAndCasesSection } from './components/RoadmapAndCasesSection';
 import { FaqAndApplySection } from './components/FaqAndApplySection';
 import { FloatingWhatsApp } from './components/FloatingWhatsApp';
 import { ScrollToTopRing } from './components/ScrollToTopRing';
+import { LuxuryCursor } from './components/LuxuryCursor';
 
 export function App() {
   const [loadProgress, setLoadProgress] = useState(0);
@@ -29,6 +30,7 @@ export function App() {
 
   return (
     <div className="relative min-h-screen overflow-x-clip text-[#F4F0FC]">
+      <LuxuryCursor />
       <Preloader progress={loadProgress} done={loaded} />
       <ConstellationBackdrop />
       <ScrollGoldenPath />
