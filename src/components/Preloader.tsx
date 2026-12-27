@@ -22,12 +22,15 @@ export function Preloader({ progress, done }: PreloaderProps) {
           />
 
           <div className="relative z-10 flex flex-col items-center">
-            <div className="h-24 w-24 overflow-hidden rounded-full border border-[#D4AF37]/55 bg-[#180B33] shadow-[0_0_45px_rgba(212,175,55,0.35)]">
-              <img
-                src={BRAND_CONFIG.logoPath}
-                alt={BRAND_CONFIG.ownerNameAr}
-                className="logo-blend h-full w-full object-cover scale-105"
-              />
+            <div className="relative flex h-28 w-28 items-center justify-center">
+              <div className="conic-gold-halo absolute inset-0" aria-hidden="true" />
+              <div className="relative h-[106px] w-[106px] overflow-hidden rounded-full bg-[#180B33] shadow-[0_0_45px_rgba(212,175,55,0.35)]">
+                <img
+                  src={BRAND_CONFIG.logoPath}
+                  alt={BRAND_CONFIG.ownerNameAr}
+                  className="logo-blend h-full w-full scale-105 object-cover"
+                />
+              </div>
             </div>
 
             <p className="font-display mt-5 text-sm font-bold text-[#F5E09B] sm:text-base">

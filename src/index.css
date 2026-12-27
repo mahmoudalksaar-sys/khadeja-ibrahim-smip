@@ -106,6 +106,31 @@
   }
 }
 
+/* Conic Rotating Golden Halo around Coach Khadeja Ibrahim's Logo */
+.conic-gold-halo {
+  position: relative;
+  padding: 2.5px;
+  border-radius: 9999px;
+  background: conic-gradient(
+    from 0deg,
+    rgba(212, 175, 55, 0.15) 0deg,
+    rgba(245, 224, 155, 0.95) 90deg,
+    rgba(212, 175, 55, 0.2) 180deg,
+    rgba(16, 185, 129, 0.75) 270deg,
+    rgba(212, 175, 55, 0.15) 360deg
+  );
+  animation: rotateHalo 9s linear infinite;
+}
+
+@keyframes rotateHalo {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 .btn-gold:hover {
   transform: translateY(-2px);
   box-shadow:

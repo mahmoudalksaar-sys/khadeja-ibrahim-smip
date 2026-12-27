@@ -1,7 +1,16 @@
-import { useRef } from 'react';
-import { motion, useScroll, useTransform } from 'framer-motion';
-import { Check, X, Sparkles, Coffee, Leaf, ShieldCheck } from 'lucide-react';
+import { useRef, useState, useEffect } from 'react';
+import { motion, useScroll, useTransform, AnimatePresence } from 'framer-motion';
+import { Check, X, Sparkles, Coffee, Leaf, ShieldCheck, Video, Eye } from 'lucide-react';
 import { TiltCard } from './TiltCard';
+
+interface ProductPreviewItem {
+  name: string;
+  tag: string;
+  image: string;
+  profit: string;
+  reelIdea: string;
+  storyTip: string;
+}
 
 const COMPARISON_ROWS = [
   {
@@ -30,35 +39,66 @@ const COMPARISON_ROWS = [
   },
 ];
 
-const LIFESTYLE_PRODUCTS = [
+const REISHI_PREVIEW: ProductPreviewItem = {
+  name: 'الفطر الريشي الأحمر (Ganoderma Lucidum)',
+  tag: 'المكوّن الملكي الأساسي',
+  image: '/products/red-reishi.jpg',
+  profit: 'منظومة إنتاج متكاملة 100%',
+  reelIdea:
+    'صوّر لقطة سريعة لفنجان قهوتك الصباحي مع سؤال تفاعلي: "هل تعلم أن هناك مكوناً طبيعياً يُستخدم منذ آلاف السنين ويُزرع اليوم بمنظومة متكاملة في أكثر من 180 دولة؟"',
+  storyTip: 'استخدم ملصق استطلاع رأي (Poll) لرفع التفاعل قبل مشاركة رابط متجرك الشخصي.',
+};
+
+const LIFESTYLE_PRODUCTS: ProductPreviewItem[] = [
   {
     name: 'قهوة لينجزي 3 بـ 1',
     tag: 'روتين القهوة الصباحي',
     image: '/products/lingzhi-3in1.jpg',
     profit: '~$3 / عبوة',
+    reelIdea:
+      'لقطة عفوية لتحضير كوب القهوة الصباحي في 10 ثوانٍ أثناء بدء يومك، مع تعليق صادق حول مذاقها الخفيف وروتينك الصباحي ووضع رابط المتجر في البايو.',
+    storyTip: 'مثالية لقصص "صباح الخير" اليومية دون أي أسلوب إعلاني مباشر.',
   },
   {
     name: 'قهوة لينجزي السوداء',
     tag: 'طاقة وتركيز يومي',
     image: '/products/lingzhi-black.jpg',
     profit: 'مفضلة عشاق القهوة',
+    reelIdea:
+      'صوّر لحظة عملك على اللابتوب أو قبل التمرين مع كوب القهوة السوداء: "رفيقي اليومي للتركيز بدون سكر مضاف — الرابط لمن سألني عنها في البايو."',
+    storyTip: 'ممتازة لجمهور ريادة الأعمال واللياقة والعمل عن بُعد.',
   },
   {
     name: 'صابونة جانوزي',
     tag: 'العناية الطبيعية بالبشرة',
     image: '/products/ganozhi-soap.jpg',
     profit: 'روتين عناية يومي',
+    reelIdea:
+      'فيديو "Get Ready With Me" قصير تستعرض فيه خطوات العناية الصباحية البسيطة، وتذكر صابونة جانوزي كجزء طبيعي من روتينك اليومي.',
+    storyTip: 'أجب على أسئلة المتابعين حول روتين بشرتك بمشاركة رابط المنتج مباشرة.',
   },
   {
     name: 'سبيرولينا DXN',
     tag: 'المكملات واللياقة',
     image: '/products/spirulina.jpg',
     profit: 'خيار الرياضيين',
+    reelIdea:
+      'مقطع سريع بعد التمرين أو مع وجبة الفطور توضّح فيه كيف تهتم بعاداتك الغذائية اليومية ومكملاتك الطبيعية بصدق وشفافية.',
+    storyTip: 'التزم دائماً بمشاركة تجربتك الشخصية والمعلومات المعتمدة فقط.',
   },
 ];
 
 export function TransformationSection() {
+  const [selectedProduct, setSelectedProduct] = useState<ProductPreviewItem | null>(null);
   const graphRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSelectedProduct(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
   const { scrollYProgress } = useScroll({
     target: graphRef,
     offset: ['start 85%', 'end 45%'],
@@ -244,17 +284,25 @@ export function TransformationSection() {
           >
             <div className="grid grid-cols-1 items-center gap-6 md:grid-cols-12">
               <div className="md:col-span-4 lg:col-span-3">
-                <div className="relative aspect-square overflow-hidden rounded-2xl border border-[#D4AF37]/40 bg-[#180B33] shadow-[0_14px_38px_rgba(0,0,0,0.5)]">
+                <button
+                  type="button"
+                  onClick={() => setSelectedProduct(REISHI_PREVIEW)}
+                  className="group relative block aspect-square w-full cursor-pointer overflow-hidden rounded-2xl border border-[#D4AF37]/40 bg-[#180B33] text-right shadow-[0_14px_38px_rgba(0,0,0,0.5)]"
+                >
                   <img
                     src="/products/red-reishi.jpg"
                     alt="الفطر الريشي الأحمر Ganoderma Lucidum"
                     loading="lazy"
-                    className="h-full w-full object-cover"
+                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                   />
+                  <span className="absolute top-3 left-3 inline-flex items-center gap-1 rounded-full border border-white/20 bg-[#120826]/80 px-2.5 py-1 text-[10px] font-bold text-[#F5E09B] backdrop-blur-md">
+                    <Eye className="h-3 w-3" />
+                    فكرة محتوى
+                  </span>
                   <span className="absolute right-3 bottom-3 rounded-full border border-[#D4AF37]/50 bg-[#120826]/85 px-3 py-1 text-[11px] font-extrabold text-[#F5E09B] backdrop-blur-md">
                     Ganoderma Lucidum
                   </span>
-                </div>
+                </button>
               </div>
 
               <div className="md:col-span-8 lg:col-span-9">
@@ -297,25 +345,35 @@ export function TransformationSection() {
                 transition={{ duration: 0.5, delay: idx * 0.08 }}
               >
                 <TiltCard className="glass-card group h-full rounded-2xl p-2 hover:border-[#D4AF37]/45 sm:rounded-3xl sm:p-3">
-                  <div className="relative aspect-square overflow-hidden rounded-xl bg-[#180B33] sm:rounded-2xl">
-                    <img
-                      src={product.image}
-                      alt={product.name}
-                      loading="lazy"
-                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                    />
-                    <span className="absolute top-2 right-2 rounded-full border border-[#D4AF37]/40 bg-[#120826]/85 px-2.5 py-0.5 text-[10px] font-bold text-[#F5E09B] backdrop-blur-md sm:top-3 sm:right-3 sm:px-3 sm:py-1 sm:text-[11px]">
-                      {product.tag}
-                    </span>
-                  </div>
-                  <div className="flex flex-col gap-0.5 px-1.5 pt-2.5 pb-1 sm:flex-row sm:items-center sm:justify-between sm:px-2 sm:pt-3.5 sm:pb-1.5">
-                    <h4 className="font-display text-xs font-bold text-white sm:text-base">
-                      {product.name}
-                    </h4>
-                    <span className="text-[11px] font-semibold text-[#10B981] sm:text-xs">
-                      {product.profit}
-                    </span>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedProduct(product)}
+                    className="block w-full cursor-pointer text-right"
+                  >
+                    <div className="relative aspect-square overflow-hidden rounded-xl bg-[#180B33] sm:rounded-2xl">
+                      <img
+                        src={product.image}
+                        alt={product.name}
+                        loading="lazy"
+                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      />
+                      <span className="absolute top-2 right-2 rounded-full border border-[#D4AF37]/40 bg-[#120826]/85 px-2.5 py-0.5 text-[10px] font-bold text-[#F5E09B] backdrop-blur-md sm:top-3 sm:right-3 sm:px-3 sm:py-1 sm:text-[11px]">
+                        {product.tag}
+                      </span>
+                      <span className="absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-full border border-white/20 bg-[#120826]/85 px-2.5 py-1 text-[10px] font-bold text-white backdrop-blur-md opacity-90 transition-opacity group-hover:opacity-100">
+                        <Video className="h-3 w-3 text-[#10B981]" />
+                        فكرة Reel
+                      </span>
+                    </div>
+                    <div className="flex flex-col gap-0.5 px-1.5 pt-2.5 pb-1 sm:flex-row sm:items-center sm:justify-between sm:px-2 sm:pt-3.5 sm:pb-1.5">
+                      <h4 className="font-display text-xs font-bold text-white sm:text-base">
+                        {product.name}
+                      </h4>
+                      <span className="text-[11px] font-semibold text-[#10B981] sm:text-xs">
+                        {product.profit}
+                      </span>
+                    </div>
+                  </button>
                 </TiltCard>
               </motion.div>
             ))}
@@ -403,6 +461,71 @@ export function TransformationSection() {
           </div>
         </motion.div>
       </div>
+
+      {/* Product Quick-View & Creator Content Idea Modal */}
+      <AnimatePresence>
+        {selectedProduct && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setSelectedProduct(null)}
+            className="fixed inset-0 z-[90] flex items-center justify-center bg-[#080314]/82 p-4 backdrop-blur-md"
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.94, y: 16 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.94, y: 12 }}
+              transition={{ duration: 0.25 }}
+              onClick={(e) => e.stopPropagation()}
+              className="glass-card-gold relative w-full max-w-lg overflow-hidden rounded-3xl p-5 sm:p-6"
+            >
+              <button
+                type="button"
+                onClick={() => setSelectedProduct(null)}
+                aria-label="إغلاق"
+                className="absolute top-4 left-4 z-10 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-[#120826]/85 text-white transition-colors hover:border-[#F5E09B] hover:text-[#F5E09B]"
+              >
+                <X className="h-4 w-4" />
+              </button>
+
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+                <div className="h-44 w-full shrink-0 overflow-hidden rounded-2xl border border-[#D4AF37]/35 bg-[#180B33] sm:h-40 sm:w-40">
+                  <img
+                    src={selectedProduct.image}
+                    alt={selectedProduct.name}
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+                <div className="text-right">
+                  <span className="inline-block rounded-full bg-[#D4AF37]/15 px-3 py-1 text-[11px] font-bold text-[#F5E09B]">
+                    {selectedProduct.tag}
+                  </span>
+                  <h4 className="font-display mt-2 text-xl font-black text-white">
+                    {selectedProduct.name}
+                  </h4>
+                  <p className="mt-1 text-xs font-bold text-[#10B981]">
+                    {selectedProduct.profit}
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-5 rounded-2xl border border-[#D4AF37]/30 bg-[#120826]/80 p-4">
+                <div className="flex items-center gap-2 text-xs font-extrabold text-[#F5E09B]">
+                  <Video className="h-4 w-4 text-[#10B981]" />
+                  <span>فكرة محتوى عفوية جاهزة (Reel / Story)</span>
+                </div>
+                <p className="mt-2 text-sm leading-relaxed text-[#EFE9FA]/90">
+                  {selectedProduct.reelIdea}
+                </p>
+                <p className="mt-2.5 border-t border-white/10 pt-2.5 text-xs text-[#D8CEF2]/75">
+                  <strong className="text-[#10B981]">نصيحة سريعة:</strong> {selectedProduct.storyTip}
+                </p>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </section>
   );
 }

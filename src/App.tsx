@@ -11,6 +11,7 @@ import { EarningsSimulatorSection } from './components/EarningsSimulatorSection'
 import { RoadmapAndCasesSection } from './components/RoadmapAndCasesSection';
 import { FaqAndApplySection } from './components/FaqAndApplySection';
 import { FloatingWhatsApp } from './components/FloatingWhatsApp';
+import { ScrollToTopRing } from './components/ScrollToTopRing';
 
 export function App() {
   const [loadProgress, setLoadProgress] = useState(0);
@@ -46,6 +47,7 @@ export function App() {
       </main>
 
       <FloatingWhatsApp />
+      <ScrollToTopRing />
     </div>
   );
 }

@@ -7,6 +7,8 @@ import {
   MessageCircle,
   CheckCircle2,
   HelpCircle,
+  Share2,
+  Check,
 } from 'lucide-react';
 import { BRAND_CONFIG, buildWhatsAppUrl } from '../config';
 import { DxnOfficialLogo } from './DxnOfficialLogo';
@@ -85,6 +87,32 @@ export function FaqAndApplySection() {
   const [niche, setNiche] = useState(NICHES[0]);
   const [followersTier, setFollowersTier] = useState(FOLLOWER_TIERS[1]);
   const [submitted, setSubmitted] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  const handleShare = async () => {
+    const shareData = {
+      title: 'المدربة خديجة إبراهيم | برنامج دعم المؤثرين DXN (SMIP)',
+      text: 'حوّل تأثيرك الرقمي إلى مشروعك التجاري الخاص بصفر تكلفة وصفر أعباء لوجستية مع المدربة خديجة إبراهيم.',
+      url: window.location.href,
+    };
+
+    if (navigator.share) {
+      try {
+        await navigator.share(shareData);
+        return;
+      } catch {
+        // User cancelled share sheet or unsupported; fall back to copy
+      }
+    }
+
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2600);
+    } catch {
+      // Ignore clipboard permission errors
+    }
+  };
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -195,12 +223,15 @@ export function FaqAndApplySection() {
                 {/* Official Co-Branded Identity: Coach Khadeja Ibrahim + Official DXN Logo */}
                 <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#D4AF37]/25 bg-[#120826]/65 p-4">
                   <div className="flex items-center gap-3.5">
-                    <div className="h-20 w-20 shrink-0 overflow-hidden rounded-full border-2 border-[#D4AF37]/55 bg-[#120826] shadow-[0_0_28px_rgba(212,175,55,0.3)]">
-                      <img
-                        src={BRAND_CONFIG.logoPath}
-                        alt={BRAND_CONFIG.ownerNameAr}
-                        className="logo-blend h-full w-full object-cover scale-105"
-                      />
+                    <div className="relative flex h-[84px] w-[84px] shrink-0 items-center justify-center">
+                      <div className="conic-gold-halo absolute inset-0" aria-hidden="true" />
+                      <div className="relative h-[78px] w-[78px] overflow-hidden rounded-full bg-[#120826] shadow-[0_0_28px_rgba(212,175,55,0.3)]">
+                        <img
+                          src={BRAND_CONFIG.logoPath}
+                          alt={BRAND_CONFIG.ownerNameAr}
+                          className="logo-blend h-full w-full scale-105 object-cover"
+                        />
+                      </div>
                     </div>
                     <div>
                       <h3 className="font-display text-xl font-black text-gold-gradient sm:text-2xl">
@@ -239,7 +270,7 @@ export function FaqAndApplySection() {
                 </ul>
               </div>
 
-              <div className="mt-8 border-t border-white/10 pt-5">
+              <div className="mt-8 flex flex-col gap-2.5 border-t border-white/10 pt-5">
                 <a
                   href={buildWhatsAppUrl(
                     'السلام عليكم أستاذة خديجة، أرغب بالتواصل المباشر للاستفسار عن برنامج مؤثرين DXN.'
@@ -251,6 +282,24 @@ export function FaqAndApplySection() {
                   <MessageCircle className="h-5 w-5" />
                   <span>تواصل مباشر عبر واتساب</span>
                 </a>
+
+                <button
+                  type="button"
+                  onClick={handleShare}
+                  className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border border-[#D4AF37]/30 bg-white/5 px-5 py-3 text-xs font-bold text-[#F5E09B] transition-all hover:border-[#F5E09B] hover:bg-[#D4AF37]/15 sm:text-sm"
+                >
+                  {copied ? (
+                    <>
+                      <Check className="h-4 w-4 text-[#10B981]" />
+                      <span className="text-[#34D399]">تم نسخ رابط الصفحة ✓</span>
+                    </>
+                  ) : (
+                    <>
+                      <Share2 className="h-4 w-4" />
+                      <span>شارك الفرصة مع صديق مؤثر</span>
+                    </>
+                  )}
+                </button>
               </div>
             </motion.div>
 
