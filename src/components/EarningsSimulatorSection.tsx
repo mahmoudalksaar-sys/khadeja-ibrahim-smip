@@ -10,6 +10,7 @@ import {
   Info,
   TrendingUp,
 } from 'lucide-react';
+import { TiltCard } from './TiltCard';
 
 export function EarningsSimulatorSection() {
   const [followers, setFollowers] = useState(50000);
@@ -20,10 +21,10 @@ export function EarningsSimulatorSection() {
   });
   const branchProgress = useTransform(scrollYProgress, [0, 1], [0.1, 1]);
 
-  // Formula: 0.5% conservative monthly conversion rate x 11 AED average retail profit
+  // Formula: 0.5% conservative monthly conversion rate x $3 USD average retail profit
   const estimatedOrders = Math.round(followers * 0.005);
-  const monthlyRetailAED = Math.round(estimatedOrders * 11);
-  const annualRetailAED = monthlyRetailAED * 12;
+  const monthlyRetailUSD = Math.round(estimatedOrders * 3);
+  const annualRetailUSD = monthlyRetailUSD * 12;
 
   const sliderPercent = ((followers - 10000) / (500000 - 10000)) * 100;
 
@@ -57,7 +58,7 @@ export function EarningsSimulatorSection() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.3 }}
           transition={{ duration: 0.6 }}
-          className="glass-card-gold mx-auto mt-10 max-w-4xl rounded-3xl p-6 sm:p-8"
+          className="glass-card-gold shimmer-gold mx-auto mt-10 max-w-4xl rounded-3xl p-6 sm:p-8"
         >
           <div className="flex flex-col items-center gap-6 text-center sm:flex-row sm:text-right">
             <div className="flex h-24 w-28 shrink-0 flex-col items-center justify-center rounded-2xl border border-[#D4AF37]/45 bg-[#120826]/85 shadow-[0_0_32px_rgba(212,175,55,0.22)]">
@@ -133,23 +134,24 @@ export function EarningsSimulatorSection() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.5 }}
-              className="glass-card-gold rounded-3xl p-7"
             >
-              <div className="flex items-center justify-between">
-                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#D4AF37]/20 text-[#F5E09B] ring-1 ring-[#D4AF37]/40">
-                  <Coins className="h-6 w-6" />
+              <TiltCard className="glass-card-gold h-full rounded-3xl p-6 sm:p-7">
+                <div className="flex items-center justify-between">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#D4AF37]/20 text-[#F5E09B] ring-1 ring-[#D4AF37]/40">
+                    <Coins className="h-6 w-6" />
+                  </div>
+                  <span className="rounded-full bg-[#10B981]/15 px-3.5 py-1 text-xs font-extrabold text-[#10B981]">
+                    بدون شرط 100 PV
+                  </span>
                 </div>
-                <span className="rounded-full bg-[#10B981]/15 px-3.5 py-1 text-xs font-extrabold text-[#10B981]">
-                  بدون شرط 100 PV
-                </span>
-              </div>
-              <h3 className="font-display mt-4 text-2xl font-black text-white">
-                الربح بالتجزئة
-              </h3>
-              <p className="mt-3 text-sm leading-relaxed text-[#EFE9FA]/90 sm:text-base">
-                ربح مباشر من فرق سعر العضوية وسعر البيع بالتجزئة؛ وتختلف نسبته بحسب المنتج والسوق وآلية البيع. لا يشترط الربح بالتجزئة عبر الرابط الشخصي تحقيق{' '}
-                <strong className="text-[#F5E09B]">100 PV شهريًا</strong>.
-              </p>
+                <h3 className="font-display mt-4 text-2xl font-black text-white">
+                  الربح بالتجزئة
+                </h3>
+                <p className="mt-3 text-sm leading-relaxed text-[#EFE9FA]/90 sm:text-base">
+                  ربح مباشر من فرق سعر العضوية وسعر البيع بالتجزئة؛ وتختلف نسبته بحسب المنتج والسوق وآلية البيع. لا يشترط الربح بالتجزئة عبر الرابط الشخصي تحقيق{' '}
+                  <strong className="text-[#F5E09B]">100 PV شهريًا</strong>.
+                </p>
+              </TiltCard>
             </motion.div>
 
             {/* Pillar 2: Network Commissions */}
@@ -158,23 +160,24 @@ export function EarningsSimulatorSection() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.5, delay: 0.08 }}
-              className="glass-card rounded-3xl border-[#10B981]/30 p-7"
             >
-              <div className="flex items-center justify-between">
-                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#10B981]/15 text-[#10B981] ring-1 ring-[#10B981]/35">
-                  <Users className="h-6 w-6" />
+              <TiltCard className="glass-card h-full rounded-3xl border-[#10B981]/30 p-6 sm:p-7">
+                <div className="flex items-center justify-between">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#10B981]/15 text-[#10B981] ring-1 ring-[#10B981]/35">
+                    <Users className="h-6 w-6" />
+                  </div>
+                  <span className="rounded-full bg-[#D4AF37]/15 px-3.5 py-1 text-xs font-extrabold text-[#F5E09B]">
+                    تأهيل 100 PV شهريًا
+                  </span>
                 </div>
-                <span className="rounded-full bg-[#D4AF37]/15 px-3.5 py-1 text-xs font-extrabold text-[#F5E09B]">
-                  تأهيل 100 PV شهريًا
-                </span>
-              </div>
-              <h3 className="font-display mt-4 text-2xl font-black text-white">
-                عمولات شبكة العمل
-              </h3>
-              <p className="mt-3 text-sm leading-relaxed text-[#EFE9FA]/90 sm:text-base">
-                تأهل للعمولات والمكافآت والترقيات وفق نشاط الشبكة والخطة التسويقية المعتمدة. يشترط استحقاق عمولات ومكافآت الخطة الاعتيادية تحقيق التأهيل الشخصي الشهري البالغ{' '}
-                <strong className="text-[#F5E09B]">100 PV</strong>.
-              </p>
+                <h3 className="font-display mt-4 text-2xl font-black text-white">
+                  عمولات شبكة العمل
+                </h3>
+                <p className="mt-3 text-sm leading-relaxed text-[#EFE9FA]/90 sm:text-base">
+                  تأهل للعمولات والمكافآت والترقيات وفق نشاط الشبكة والخطة التسويقية المعتمدة. يشترط استحقاق عمولات ومكافآت الخطة الاعتيادية تحقيق التأهيل الشخصي الشهري البالغ{' '}
+                  <strong className="text-[#F5E09B]">100 PV</strong>.
+                </p>
+              </TiltCard>
             </motion.div>
 
             {/* Pillar 3: Rewards & Incentives */}
@@ -183,23 +186,24 @@ export function EarningsSimulatorSection() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.5, delay: 0.14 }}
-              className="glass-card rounded-3xl p-7"
             >
-              <div className="flex items-center justify-between">
-                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#D4AF37]/18 text-[#F5E09B] ring-1 ring-[#D4AF37]/35">
-                  <Award className="h-6 w-6" />
+              <TiltCard className="glass-card h-full rounded-3xl p-6 sm:p-7">
+                <div className="flex items-center justify-between">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#D4AF37]/18 text-[#F5E09B] ring-1 ring-[#D4AF37]/35">
+                    <Award className="h-6 w-6" />
+                  </div>
+                  <span className="rounded-full bg-white/8 px-3.5 py-1 text-xs font-bold text-[#D8CEF2]">
+                    الرتب والرحلات الدولية
+                  </span>
                 </div>
-                <span className="rounded-full bg-white/8 px-3.5 py-1 text-xs font-bold text-[#D8CEF2]">
-                  الرتب والرحلات الدولية
-                </span>
-              </div>
-              <h3 className="font-display mt-4 text-2xl font-black text-white">
-                المكافآت والحوافز
-              </h3>
-              <p className="mt-3 text-sm leading-relaxed text-[#EFE9FA]/90 sm:text-base">
-                يتمتع المؤثر بجميع الفرص والمزايا المتاحة لأعضاء DXN وفق شروط الخطة المعتمدة: بناء شبكة أعمال، والعمولات والمكافآت، والترقيات والرتب القيادية، والتأهل للرحلات الدولية التحفيزية، وإمكانية الوصول إلى رتبة السفير الملكي{' '}
-                <strong className="text-[#F5E09B]">Royal Ambassador</strong>.
-              </p>
+                <h3 className="font-display mt-4 text-2xl font-black text-white">
+                  المكافآت والحوافز
+                </h3>
+                <p className="mt-3 text-sm leading-relaxed text-[#EFE9FA]/90 sm:text-base">
+                  يتمتع المؤثر بجميع الفرص والمزايا المتاحة لأعضاء DXN وفق شروط الخطة المعتمدة: بناء شبكة أعمال، والعمولات والمكافآت، والترقيات والرتب القيادية، والتأهل للرحلات الدولية التحفيزية، وإمكانية الوصول إلى رتبة السفير الملكي{' '}
+                  <strong className="text-[#F5E09B]">Royal Ambassador</strong>.
+                </p>
+              </TiltCard>
             </motion.div>
 
             {/* Pillar 4: Mutual Benefit */}
@@ -208,22 +212,23 @@ export function EarningsSimulatorSection() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.5, delay: 0.2 }}
-              className="glass-card rounded-3xl p-7"
             >
-              <div className="flex items-center justify-between">
-                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#10B981]/15 text-[#10B981] ring-1 ring-[#10B981]/30">
-                  <Handshake className="h-6 w-6" />
+              <TiltCard className="glass-card h-full rounded-3xl p-6 sm:p-7">
+                <div className="flex items-center justify-between">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#10B981]/15 text-[#10B981] ring-1 ring-[#10B981]/30">
+                    <Handshake className="h-6 w-6" />
+                  </div>
+                  <span className="rounded-full bg-white/8 px-3.5 py-1 text-xs font-bold text-[#D8CEF2]">
+                    قيمة مشتركة للجميع
+                  </span>
                 </div>
-                <span className="rounded-full bg-white/8 px-3.5 py-1 text-xs font-bold text-[#D8CEF2]">
-                  قيمة مشتركة للجميع
-                </span>
-              </div>
-              <h3 className="font-display mt-4 text-2xl font-black text-white">
-                المنفعة المتبادلة
-              </h3>
-              <p className="mt-3 text-sm leading-relaxed text-[#EFE9FA]/90 sm:text-base">
-                كل متابع ينضم بصفة عضو يستطيع الاستفادة من أسعار العضوية، وبناء نشاطه التجاري وتحقيق عمولاته الخاصة عند استيفاء شروط الاستحقاق. ومع توسّع شبكة العمل والمبيعات، تتنامى فرص المنفعة المشتركة للمؤثر وأعضاء فريقه.
-              </p>
+                <h3 className="font-display mt-4 text-2xl font-black text-white">
+                  المنفعة المتبادلة
+                </h3>
+                <p className="mt-3 text-sm leading-relaxed text-[#EFE9FA]/90 sm:text-base">
+                  كل متابع ينضم بصفة عضو يستطيع الاستفادة من أسعار العضوية، وبناء نشاطه التجاري وتحقيق عمولاته الخاصة عند استيفاء شروط الاستحقاق. ومع توسّع شبكة العمل والمبيعات، تتنامى فرص المنفعة المشتركة للمؤثر وأعضاء فريقه.
+                </p>
+              </TiltCard>
             </motion.div>
           </div>
         </div>
@@ -285,21 +290,21 @@ export function EarningsSimulatorSection() {
             </div>
           </div>
 
-          {/* Live Output Cards */}
+          {/* Live Output Cards (USD $) */}
           <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div className="rounded-2xl border border-white/10 bg-[#120826]/80 p-5 text-center">
               <div className="text-xs font-semibold text-[#D8CEF2]/75">طلبات شهرية تقديرية</div>
               <div className="font-display mt-2 text-3xl font-black text-white">
                 {estimatedOrders.toLocaleString('en-US')}
               </div>
-              <div className="mt-1 text-xs text-[#9B8CC4]">طلب / شهر (بمتوسط 11 درهماً)</div>
+              <div className="mt-1 text-xs text-[#9B8CC4]">طلب / شهر (بمتوسط 3$ للطلب)</div>
             </div>
 
             <div className="rounded-2xl border border-[#D4AF37]/40 bg-gradient-to-b from-[#D4AF37]/15 to-[#120826]/85 p-5 text-center shadow-[0_0_30px_rgba(212,175,55,0.15)]">
               <div className="text-xs font-bold text-[#F5E09B]">العائد الشهري التقديري (تجزئة)</div>
               <div className="font-display mt-2 text-3xl font-black text-gold-gradient sm:text-4xl">
-                {monthlyRetailAED.toLocaleString('en-US')}{' '}
-                <span className="text-base font-bold text-[#F5E09B]">درهم</span>
+                ${monthlyRetailUSD.toLocaleString('en-US')}{' '}
+                <span className="text-base font-bold text-[#F5E09B]">دولار</span>
               </div>
               <div className="mt-1 text-xs font-semibold text-[#10B981]">
                 + تضاف إليها عمولات شبكة العمل وفق الخطة
@@ -309,8 +314,8 @@ export function EarningsSimulatorSection() {
             <div className="rounded-2xl border border-[#10B981]/35 bg-gradient-to-b from-[#10B981]/12 to-[#120826]/85 p-5 text-center">
               <div className="text-xs font-bold text-[#10B981]">العائد السنوي التقديري (تجزئة)</div>
               <div className="font-display mt-2 text-3xl font-black text-white sm:text-4xl">
-                {annualRetailAED.toLocaleString('en-US')}{' '}
-                <span className="text-base font-bold text-[#10B981]">درهم</span>
+                ${annualRetailUSD.toLocaleString('en-US')}{' '}
+                <span className="text-base font-bold text-[#10B981]">دولار</span>
               </div>
               <div className="mt-1 text-xs text-[#D8CEF2]/75">قابل للنمو مع إعادة الطلب</div>
             </div>

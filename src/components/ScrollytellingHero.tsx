@@ -302,6 +302,11 @@ export function ScrollytellingHero({
   const heroIntroOpacity = Math.max(0, Math.min(1, 1 - Math.max(0, uiProgress - 0.04) / 0.11));
   const narrativeOpacity = Math.min(1, Math.max(0, (uiProgress - 0.14) / 0.06));
   const currentContent = STAGE_CONTENT[activeStageIndex];
+  const stageSpan = Math.max(0.01, activeStage.pEnd - activeStage.pStart);
+  const stageLocalProgress = Math.min(
+    100,
+    Math.max(0, ((uiProgress - activeStage.pStart) / stageSpan) * 100)
+  );
 
   const waUrl = buildWhatsAppUrl(
     'السلام عليكم أستاذة خديجة، أرغب بالاستفسار عن الانضمام لبرنامج دعم المؤثرين من DXN (SMIP).'
@@ -399,6 +404,14 @@ export function ScrollytellingHero({
                     <span>احجز لقاءك التعريفي الآن</span>
                   </a>
                 )}
+
+                {/* Thin Golden Stage Progress Bar */}
+                <div className="mt-4 h-[2.5px] w-full overflow-hidden rounded-full bg-white/10">
+                  <div
+                    className="h-full rounded-full bg-gradient-to-l from-[#F5E09B] via-[#D4AF37] to-[#10B981] transition-[width] duration-150 ease-out"
+                    style={{ width: `${stageLocalProgress}%` }}
+                  />
+                </div>
               </div>
             </motion.div>
           </div>

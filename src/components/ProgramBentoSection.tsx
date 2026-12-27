@@ -60,7 +60,7 @@ export function ProgramBentoSection() {
             </div>
             <div className="mt-6 flex items-center gap-3 rounded-2xl border border-[#D4AF37]/25 bg-[#120826]/70 px-4 py-3 text-xs font-bold text-[#F5E09B]">
               <CheckCircle2 className="h-4 w-4 text-[#10B981]" />
-              <span>0 درهم رسوم تأسيس • 0 شراء إجباري</span>
+              <span>0$ رسوم تأسيس • 0 شراء إجباري</span>
             </div>
           </motion.div>
 

@@ -218,7 +218,7 @@ export function JourneyNodesSection() {
                     <span className="text-xs font-bold text-[#D8CEF2]">لوحة التحكم المباشرة</span>
                     <span className="inline-flex items-center gap-1.5 rounded-full bg-[#10B981]/15 px-2.5 py-1 text-[11px] font-bold text-[#10B981]">
                       <Bell className="h-3 w-3" />
-                      +11 AED طلب جديد
+                      +$3 طلب جديد
                     </span>
                   </div>
                   <div className="mt-5 flex h-24 items-end justify-between gap-2 px-2">

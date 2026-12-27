@@ -6,6 +6,7 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 import { DxnOfficialLogo } from './DxnOfficialLogo';
+import { AnimatedCounter } from './AnimatedCounter';
 
 const ROADMAP_PHASES = [
   {
@@ -184,20 +185,24 @@ export function RoadmapAndCasesSection() {
             </div>
           </div>
 
-          {/* Global DXN Figures */}
+          {/* Global DXN Figures with Live Animated Counters */}
           <div className="mt-6 grid grid-cols-2 gap-3 pt-2 sm:grid-cols-4">
             {[
-              { value: '+180', label: 'دولة حول العالم' },
-              { value: '+23 مليون', label: 'عضو وموزع مسجّل' },
-              { value: '743', label: 'صنفاً عالمياً متنوعاً' },
-              { value: '192', label: 'منتجاً صحياً ومكملاً طبيعياً' },
+              { target: 180, prefix: '+', suffix: '', label: 'دولة حول العالم' },
+              { target: 23, prefix: '+', suffix: ' مليون', label: 'عضو وموزع مسجّل' },
+              { target: 743, prefix: '', suffix: '', label: 'صنفاً عالمياً متنوعاً' },
+              { target: 192, prefix: '', suffix: '', label: 'منتجاً صحياً ومكملاً طبيعياً' },
             ].map((stat) => (
               <div
                 key={stat.label}
                 className="rounded-2xl border border-white/8 bg-[#120826]/70 px-4 py-3 text-center"
               >
                 <div className="font-display text-xl font-black text-gold-gradient sm:text-2xl">
-                  {stat.value}
+                  <AnimatedCounter
+                    target={stat.target}
+                    prefix={stat.prefix}
+                    suffix={stat.suffix}
+                  />
                 </div>
                 <div className="mt-0.5 text-xs text-[#D8CEF2]/75">{stat.label}</div>
               </div>

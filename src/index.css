@@ -63,14 +63,47 @@
   color: transparent;
 }
 
-/* Gold Metallic CTA Button */
+/* Gold Metallic CTA Button + Liquid Gold Shimmer */
 .btn-gold {
+  position: relative;
+  overflow: hidden;
   background: linear-gradient(135deg, #f5e09b 0%, #d4af37 52%, #a67c2e 100%);
   color: #120826;
   box-shadow:
     0 10px 30px -8px rgba(212, 175, 55, 0.55),
     inset 0 1px 1px rgba(255, 255, 255, 0.65);
   transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, filter 0.25s ease;
+}
+
+.btn-gold::after,
+.shimmer-gold::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 55%;
+  background: linear-gradient(
+    110deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.38) 50%,
+    transparent 100%
+  );
+  transform: translateX(220%) skewX(-22deg);
+  animation: liquidGoldShimmer 5.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.shimmer-gold {
+  position: relative;
+  overflow: hidden;
+}
+
+@keyframes liquidGoldShimmer {
+  0%, 72% {
+    transform: translateX(220%) skewX(-22deg);
+  }
+  100% {
+    transform: translateX(-220%) skewX(-22deg);
+  }
 }
 
 .btn-gold:hover {

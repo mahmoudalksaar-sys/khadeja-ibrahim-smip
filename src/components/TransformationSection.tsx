@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { Check, X, Sparkles, Coffee, Leaf, ShieldCheck } from 'lucide-react';
+import { TiltCard } from './TiltCard';
 
 const COMPARISON_ROWS = [
   {
@@ -34,7 +35,7 @@ const LIFESTYLE_PRODUCTS = [
     name: 'قهوة لينجزي 3 بـ 1',
     tag: 'روتين القهوة الصباحي',
     image: '/products/lingzhi-3in1.jpg',
-    profit: '11 درهماً / عبوة',
+    profit: '~$3 / عبوة',
   },
   {
     name: 'قهوة لينجزي السوداء',
@@ -247,7 +248,7 @@ export function TransformationSection() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.25 }}
             transition={{ duration: 0.6 }}
-            className="glass-card-gold mt-8 overflow-hidden rounded-3xl p-5 sm:p-7"
+            className="glass-card-gold shimmer-gold mt-8 overflow-hidden rounded-3xl p-5 sm:p-7"
           >
             <div className="grid grid-cols-1 items-center gap-6 md:grid-cols-12">
               <div className="md:col-span-4 lg:col-span-3">
@@ -302,27 +303,28 @@ export function TransformationSection() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.25 }}
                 transition={{ duration: 0.5, delay: idx * 0.08 }}
-                className="glass-card group overflow-hidden rounded-2xl p-2 transition-all duration-300 hover:-translate-y-1.5 hover:border-[#D4AF37]/45 sm:rounded-3xl sm:p-3"
               >
-                <div className="relative aspect-square overflow-hidden rounded-xl bg-[#180B33] sm:rounded-2xl">
-                  <img
-                    src={product.image}
-                    alt={product.name}
-                    loading="lazy"
-                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                  />
-                  <span className="absolute top-2 right-2 rounded-full border border-[#D4AF37]/40 bg-[#120826]/85 px-2.5 py-0.5 text-[10px] font-bold text-[#F5E09B] backdrop-blur-md sm:top-3 sm:right-3 sm:px-3 sm:py-1 sm:text-[11px]">
-                    {product.tag}
-                  </span>
-                </div>
-                <div className="flex flex-col gap-0.5 px-1.5 pt-2.5 pb-1 sm:flex-row sm:items-center sm:justify-between sm:px-2 sm:pt-3.5 sm:pb-1.5">
-                  <h4 className="font-display text-xs font-bold text-white sm:text-base">
-                    {product.name}
-                  </h4>
-                  <span className="text-[11px] font-semibold text-[#10B981] sm:text-xs">
-                    {product.profit}
-                  </span>
-                </div>
+                <TiltCard className="glass-card group h-full rounded-2xl p-2 hover:border-[#D4AF37]/45 sm:rounded-3xl sm:p-3">
+                  <div className="relative aspect-square overflow-hidden rounded-xl bg-[#180B33] sm:rounded-2xl">
+                    <img
+                      src={product.image}
+                      alt={product.name}
+                      loading="lazy"
+                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+                    <span className="absolute top-2 right-2 rounded-full border border-[#D4AF37]/40 bg-[#120826]/85 px-2.5 py-0.5 text-[10px] font-bold text-[#F5E09B] backdrop-blur-md sm:top-3 sm:right-3 sm:px-3 sm:py-1 sm:text-[11px]">
+                      {product.tag}
+                    </span>
+                  </div>
+                  <div className="flex flex-col gap-0.5 px-1.5 pt-2.5 pb-1 sm:flex-row sm:items-center sm:justify-between sm:px-2 sm:pt-3.5 sm:pb-1.5">
+                    <h4 className="font-display text-xs font-bold text-white sm:text-base">
+                      {product.name}
+                    </h4>
+                    <span className="text-[11px] font-semibold text-[#10B981] sm:text-xs">
+                      {product.profit}
+                    </span>
+                  </div>
+                </TiltCard>
               </motion.div>
             ))}
           </div>
