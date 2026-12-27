@@ -54,7 +54,7 @@ export function RoadmapAndCasesSection() {
   const currentPhase = ROADMAP_PHASES.find((p) => p.id === activeTab) ?? ROADMAP_PHASES[0];
 
   return (
-    <section id="roadmap" className="relative z-10 py-20 sm:py-28">
+    <section id="roadmap" className="relative z-10 py-14 sm:py-20 lg:py-28">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* 90-Day Interactive Roadmap */}
         <motion.div
@@ -68,7 +68,7 @@ export function RoadmapAndCasesSection() {
             <Calendar className="h-3.5 w-3.5" />
             المرحلة 05 • خارطة أول 90 يوماً
           </span>
-          <h2 className="font-display mt-4 text-3xl font-black text-white sm:text-4xl lg:text-5xl">
+          <h2 className="font-display mt-3.5 text-2xl leading-[1.3] font-black text-white sm:mt-4 sm:text-4xl lg:text-5xl">
             خطة واضحة <span className="text-gold-gradient">لأول 30 / 60 / 90 يوماً</span>
           </h2>
         </motion.div>

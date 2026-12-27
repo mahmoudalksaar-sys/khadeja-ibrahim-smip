@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Sparkles, MessageCircle, ArrowDown } from 'lucide-react';
-import { BRAND_CONFIG, buildWhatsAppUrl } from '../config';
+import { buildWhatsAppUrl } from '../config';
 
 const TOTAL_FRAMES = 120;
 
@@ -60,8 +60,9 @@ const AUDIENCE_PILLS = [
   'أصحاب الجمهور المتفاعل (حتى لو كان عدد المتابعين غير كبير)',
 ];
 
-function frameUrl(index1Based: number): string {
-  return `/frames/frame_${String(index1Based).padStart(3, '0')}.jpg`;
+function frameUrl(index1Based: number, isMobile: boolean): string {
+  const folder = isMobile ? '/frames-mobile' : '/frames';
+  return `${folder}/frame_${String(index1Based).padStart(3, '0')}.jpg`;
 }
 
 export function ScrollytellingHero({
@@ -77,10 +78,11 @@ export function ScrollytellingHero({
   const [uiProgress, setUiProgress] = useState(0);
   const [inViewStage, setInViewStage] = useState(true);
 
-  // 1. Preload all 120 JPG frames smoothly
+  // 1. Adaptive Preload: lightweight 640px frames on mobile (< 768px), HD 1280px on tablet/desktop
   useEffect(() => {
     let cancelled = false;
     let loaded = 0;
+    const isMobile = window.innerWidth < 768;
     const imgs: HTMLImageElement[] = new Array(TOTAL_FRAMES);
 
     const handleOneDone = () => {
@@ -96,20 +98,20 @@ export function ScrollytellingHero({
     for (let i = 1; i <= TOTAL_FRAMES; i++) {
       const img = new Image();
       img.decoding = 'async';
-      img.src = frameUrl(i);
+      img.src = frameUrl(i, isMobile);
       img.onload = handleOneDone;
       img.onerror = handleOneDone;
       imgs[i - 1] = img;
     }
     imagesRef.current = imgs;
 
-    // Fallback safety timer so preloader never blocks even on slow connections
+    // Safety timeout so preloader never blocks on slow cellular connections
     const safety = window.setTimeout(() => {
       if (!cancelled) {
         onLoadProgress(100);
         onLoadComplete();
       }
-    }, 5500);
+    }, 4500);
 
     return () => {
       cancelled = true;
@@ -117,7 +119,7 @@ export function ScrollytellingHero({
     };
   }, [onLoadProgress, onLoadComplete]);
 
-  // 2. Scroll listener + 60fps lerp Canvas Renderer
+  // 2. Ultra-smooth 60fps lerp Canvas Renderer with anti-jitter mobile resize
   useEffect(() => {
     const canvas = canvasRef.current;
     const section = sectionRef.current;
@@ -128,15 +130,27 @@ export function ScrollytellingHero({
 
     let rafId = 0;
     let lastDrawnFrame = -1;
+    let lastWidth = 0;
+    let lastHeight = 0;
 
-    const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.floor(window.innerWidth * dpr);
-      canvas.height = Math.floor(window.innerHeight * dpr);
+    const applyCanvasSize = (force = false) => {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      // Ignore minor mobile URL-bar height changes (< 120px) when width is unchanged to prevent flicker
+      if (!force && vw === lastWidth && Math.abs(vh - lastHeight) < 120) {
+        return;
+      }
+      lastWidth = vw;
+      lastHeight = vh;
+      const isMobile = vw < 768;
+      const dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2);
+      canvas.width = Math.floor(vw * dpr);
+      canvas.height = Math.floor(vh * dpr);
       lastDrawnFrame = -1;
     };
-    resize();
-    window.addEventListener('resize', resize);
+
+    applyCanvasSize(true);
+    window.addEventListener('resize', () => applyCanvasSize(false));
 
     const onScroll = () => {
       const rect = section.getBoundingClientRect();
@@ -151,19 +165,22 @@ export function ScrollytellingHero({
     onScroll();
 
     const renderFrame = (frameIdx: number, p: number) => {
-      const img = imagesRef.current[frameIdx];
+      // Fall back to nearest already-loaded frame if a frame is still decoding on slow mobile network
+      let img = imagesRef.current[frameIdx];
+      if (!img || !img.complete || img.naturalWidth === 0) {
+        img = imagesRef.current[0];
+      }
+
       const cw = canvas.width;
       const ch = canvas.height;
 
-      // Deep Royal Midnight Purple base
       ctx.fillStyle = '#120826';
       ctx.fillRect(0, 0, cw, ch);
 
       if (img && img.complete && img.naturalWidth > 0) {
-        // Cover-fit + subtle dive-in zoom pulse around p = 0.35..0.55
         const divePulse =
           p > 0.22 && p < 0.65
-            ? 1 + Math.sin(((p - 0.22) / 0.43) * Math.PI) * 0.14
+            ? 1 + Math.sin(((p - 0.22) / 0.43) * Math.PI) * 0.12
             : 1;
 
         const baseScale = Math.max(cw / img.naturalWidth, ch / img.naturalHeight);
@@ -174,7 +191,7 @@ export function ScrollytellingHero({
 
         ctx.drawImage(img, dx, dy, drawW, drawH);
 
-        // Luxury Royal-Purple & Champagne-Gold Atmospheric Vignette
+        // Luxury Royal-Purple Vignette
         const grad = ctx.createRadialGradient(
           cw * 0.5,
           ch * 0.48,
@@ -183,25 +200,26 @@ export function ScrollytellingHero({
           ch * 0.5,
           Math.max(cw, ch) * 0.72
         );
-        grad.addColorStop(0, 'rgba(18, 8, 38, 0.22)');
-        grad.addColorStop(0.65, 'rgba(18, 8, 38, 0.56)');
+        grad.addColorStop(0, 'rgba(18, 8, 38, 0.2)');
+        grad.addColorStop(0.65, 'rgba(18, 8, 38, 0.54)');
         grad.addColorStop(1, 'rgba(18, 8, 38, 0.88)');
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, cw, ch);
 
-        // Soft bottom fade into #120826 for seamless readability
-        const bottomFade = ctx.createLinearGradient(0, ch * 0.62, 0, ch);
+        // Seamless bottom fade into #120826
+        const bottomFade = ctx.createLinearGradient(0, ch * 0.6, 0, ch);
         bottomFade.addColorStop(0, 'rgba(18, 8, 38, 0)');
-        bottomFade.addColorStop(1, 'rgba(18, 8, 38, 0.94)');
+        bottomFade.addColorStop(1, 'rgba(18, 8, 38, 0.95)');
         ctx.fillStyle = bottomFade;
-        ctx.fillRect(0, ch * 0.62, cw, ch * 0.38);
+        ctx.fillRect(0, ch * 0.6, cw, ch * 0.4);
       }
     };
 
     let uiSyncCounter = 0;
     const tick = () => {
       const diff = targetPRef.current - currentPRef.current;
-      currentPRef.current += diff * 0.12;
+      // Snappy yet silky smooth lerp (responsive to finger swipe & mouse wheel)
+      currentPRef.current += diff * 0.15;
       if (Math.abs(diff) < 0.0004) {
         currentPRef.current = targetPRef.current;
       }
@@ -229,7 +247,6 @@ export function ScrollytellingHero({
 
     return () => {
       cancelAnimationFrame(rafId);
-      window.removeEventListener('resize', resize);
       window.removeEventListener('scroll', onScroll);
     };
   }, []);
@@ -245,19 +262,17 @@ export function ScrollytellingHero({
     window.scrollTo({ top: targetTop, behavior: 'smooth' });
   };
 
-  const heroIntroOpacity = Math.max(0, Math.min(1, 1 - uiProgress / 0.2));
+  const heroIntroOpacity = Math.max(0, Math.min(1, 1 - uiProgress / 0.18));
   const stage2Opacity =
-    uiProgress > 0.24 && uiProgress < 0.52
-      ? Math.min(1, (uiProgress - 0.24) / 0.07, (0.52 - uiProgress) / 0.07)
+    uiProgress > 0.23 && uiProgress < 0.52
+      ? Math.min(1, (uiProgress - 0.23) / 0.07, (0.52 - uiProgress) / 0.07)
       : 0;
   const stage3Opacity =
     uiProgress > 0.5 && uiProgress < 0.77
       ? Math.min(1, (uiProgress - 0.5) / 0.07, (0.77 - uiProgress) / 0.07)
       : 0;
   const stage4Opacity =
-    uiProgress > 0.75
-      ? Math.min(1, (uiProgress - 0.75) / 0.08)
-      : 0;
+    uiProgress > 0.75 ? Math.min(1, (uiProgress - 0.75) / 0.08) : 0;
 
   const waUrl = buildWhatsAppUrl(
     'السلام عليكم أستاذة خديجة، أرغب بالاستفسار عن الانضمام لبرنامج دعم المؤثرين من DXN (SMIP).'
@@ -265,34 +280,63 @@ export function ScrollytellingHero({
 
   return (
     <>
-      <section id="hero" ref={sectionRef} className="relative h-[500vh] w-full">
-        {/* Sticky Full-Screen Cinematic Stage */}
-        <div className="sticky top-0 h-screen w-full overflow-hidden">
+      <section
+        id="hero"
+        ref={sectionRef}
+        className="relative h-[380vh] w-full sm:h-[440vh] lg:h-[500vh]"
+      >
+        {/* Sticky Full-Screen Cinematic Stage (100dvh avoids mobile URL-bar jitter) */}
+        <div className="sticky top-0 h-[100dvh] w-full overflow-hidden">
           {/* Scroll-Controlled Frame-by-Frame Canvas */}
           <canvas
             ref={canvasRef}
-            className="absolute inset-0 h-full w-full"
+            className="absolute inset-0 h-full w-full will-change-transform"
           />
+
+          {/* Compact Mobile Stage Progress Pill (appears once scrolling begins) */}
+          {inViewStage && uiProgress > 0.16 && (
+            <div className="fixed top-[72px] inset-x-0 z-30 flex justify-center px-4 md:hidden">
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#D4AF37]/35 bg-[#120826]/80 px-3.5 py-1.5 backdrop-blur-md">
+                {STAGES.map((stage, idx) => {
+                  const isActive = idx === activeStageIndex;
+                  return (
+                    <button
+                      key={stage.label}
+                      type="button"
+                      onClick={() => scrollToStage(stage.pStart + 0.04)}
+                      className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold transition-all ${
+                        isActive
+                          ? 'bg-gradient-to-l from-[#F5E09B] to-[#D4AF37] text-[#120826]'
+                          : 'text-[#D8CEF2]/70'
+                      }`}
+                    >
+                      {stage.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
 
           {/* Giant Frosted Glass Display Word Over Visuals (appears cleanly once scroll begins) */}
           <div
             aria-hidden="true"
-            style={{ opacity: Math.min(1, Math.max(0, (uiProgress - 0.14) / 0.1)) }}
-            className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center overflow-hidden px-4 pb-24 transition-opacity duration-300 sm:pb-32"
+            style={{ opacity: Math.min(1, Math.max(0, (uiProgress - 0.15) / 0.09)) }}
+            className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center overflow-hidden px-4 pb-36 transition-opacity duration-300 sm:pb-32"
           >
             <motion.span
               key={activeStage.outlineWord}
               initial={{ opacity: 0, scale: 0.94, y: 12 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              transition={{ duration: 0.55, ease: 'easeOut' }}
-              className="outlined-display-text font-display select-none text-center text-[21vw] leading-none font-black sm:text-[16vw] lg:text-[13vw]"
+              transition={{ duration: 0.5, ease: 'easeOut' }}
+              className="outlined-display-text font-display select-none text-center text-[clamp(3.3rem,15vw,10.5rem)] leading-none font-black"
             >
               {activeStage.outlineWord}
             </motion.span>
           </div>
 
-          {/* Pinned Percentage Callout Labels */}
-          <div className="pointer-events-none absolute inset-0 z-20 hidden sm:block">
+          {/* Pinned Percentage Callout Labels (Tablet & Desktop) */}
+          <div className="pointer-events-none absolute inset-0 z-20 hidden md:block">
             {PINNED_LABELS.map((label) => {
               const visible = uiProgress >= label.pMin && uiProgress <= label.pMax;
               return (
@@ -317,7 +361,7 @@ export function ScrollytellingHero({
             })}
           </div>
 
-          {/* Fixed Vertical Side Progress Rail (4 Stages) */}
+          {/* Fixed Vertical Side Progress Rail (Tablet & Desktop) */}
           {inViewStage && (
             <aside
               aria-label="مراحل الرحلة"
@@ -354,50 +398,53 @@ export function ScrollytellingHero({
             </aside>
           )}
 
-          {/* STAGE 1 OVERLAY: Editorial Right-Aligned Hero + 3 Real Numbers (p = 0..0.18) */}
+          {/* STAGE 1 OVERLAY: Fluid Editorial Hero + 3 Real Numbers (p = 0..0.18) */}
           <div
             style={{
               opacity: heroIntroOpacity,
               pointerEvents: heroIntroOpacity > 0.15 ? 'auto' : 'none',
             }}
-            className="absolute inset-0 z-20 flex flex-col justify-between bg-gradient-to-l from-[#120826]/92 via-[#120826]/58 to-[#120826]/10 px-4 pt-24 pb-6 transition-opacity duration-200 sm:px-8 lg:px-14"
+            className="absolute inset-0 z-20 flex flex-col justify-between bg-gradient-to-t from-[#120826]/95 via-[#120826]/65 to-[#120826]/35 px-4 pt-20 pb-5 transition-opacity duration-200 sm:bg-gradient-to-l sm:from-[#120826]/92 sm:via-[#120826]/58 sm:to-[#120826]/10 sm:px-8 sm:pt-24 sm:pb-6 lg:px-14"
           >
             <div className="mx-auto flex w-full max-w-7xl flex-1 items-center">
               <div className="w-full max-w-2xl text-right">
                 {/* Top Executive Badge */}
-                <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#D4AF37]/45 bg-[#120826]/80 px-4 py-1.5 text-xs font-bold text-[#F5E09B] shadow-[0_8px_24px_rgba(0,0,0,0.45)] backdrop-blur-md sm:text-sm">
-                  <Sparkles className="h-4 w-4 shrink-0 text-[#F5E09B]" />
-                  <span>بإشراف المدربة خديجة إبراهيم | مبادرة ريادة الأعمال لصنّاع المحتوى</span>
+                <div className="mb-3.5 inline-flex max-w-full items-center gap-2 rounded-full border border-[#D4AF37]/45 bg-[#120826]/80 px-3.5 py-1 text-[11px] font-bold text-[#F5E09B] shadow-[0_8px_24px_rgba(0,0,0,0.45)] backdrop-blur-md sm:mb-5 sm:px-4 sm:py-1.5 sm:text-sm">
+                  <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#F5E09B] sm:h-4 sm:w-4" />
+                  <span className="truncate sm:whitespace-normal">
+                    بإشراف المدربة خديجة إبراهيم | مبادرة ريادة الأعمال
+                  </span>
                 </div>
 
-                <h1 className="font-display text-3xl leading-[1.3] font-black text-white drop-shadow-[0_6px_28px_rgba(0,0,0,0.75)] sm:text-4xl lg:text-[3.1rem] lg:leading-[1.22]">
+                <h1 className="font-display text-[clamp(1.65rem,5.2vw,3.15rem)] leading-[1.28] font-black text-white drop-shadow-[0_6px_28px_rgba(0,0,0,0.75)]">
                   أنت تمتلك جمهوراً وتؤثر يومياً..{' '}
-                  <span className="text-gold-gradient block mt-1.5">
+                  <span className="text-gold-gradient mt-1 block">
                     حوّل تأثيرك إلى مشروعك التجاري الخاص
                   </span>
                 </h1>
 
-                <p className="mt-4 max-w-xl text-sm leading-relaxed text-[#EFE9FA]/90 drop-shadow-[0_2px_12px_rgba(0,0,0,0.8)] sm:text-lg">
+                <p className="mt-3 max-w-xl text-[clamp(0.88rem,2.4vw,1.125rem)] leading-relaxed text-[#EFE9FA]/90 drop-shadow-[0_2px_12px_rgba(0,0,0,0.8)] sm:mt-4">
                   انتقل من الإعلانات المؤقتة إلى بناء{' '}
-                  <strong className="text-[#F5E09B]">أصل رقمي ودخل مستدام</strong> — بصفر تكلفة وصفر أعباء لوجستية عبر برنامج دعم المؤثرين من <strong className="text-white">DXN (SMIP)</strong>.
+                  <strong className="text-[#F5E09B]">أصل رقمي ودخل مستدام</strong> — بصفر تكلفة وصفر أعباء لوجستية عبر برنامج دعم المؤثرين من{' '}
+                  <strong className="text-white">DXN (SMIP)</strong>.
                 </p>
 
-                {/* Dual CTAs */}
-                <div className="mt-7 flex w-full flex-col gap-3.5 sm:w-auto sm:flex-row sm:items-center">
+                {/* Dual CTAs (Touch-friendly on mobile) */}
+                <div className="mt-5 flex w-full flex-col gap-2.5 sm:mt-7 sm:w-auto sm:flex-row sm:items-center sm:gap-3.5">
                   <a
                     href="#apply"
-                    className="btn-gold inline-flex items-center justify-center gap-2.5 rounded-2xl px-7 py-3.5 text-sm font-extrabold sm:text-base"
+                    className="btn-gold inline-flex min-h-[46px] items-center justify-center gap-2 rounded-2xl px-6 py-3 text-sm font-extrabold sm:px-7 sm:py-3.5 sm:text-base"
                   >
-                    <Sparkles className="h-5 w-5" />
+                    <Sparkles className="h-4 w-4 sm:h-5 sm:w-5" />
                     <span>قدّم طلب الانضمام الآن</span>
                   </a>
                   <a
                     href={waUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="glass-card inline-flex items-center justify-center gap-2.5 rounded-2xl px-7 py-3.5 text-sm font-bold text-[#EFE9FA] transition-all hover:border-[#10B981]/50 hover:bg-[#10B981]/15 sm:text-base"
+                    className="glass-card inline-flex min-h-[46px] items-center justify-center gap-2 rounded-2xl px-6 py-3 text-sm font-bold text-[#EFE9FA] transition-all hover:border-[#10B981]/50 hover:bg-[#10B981]/15 sm:px-7 sm:py-3.5 sm:text-base"
                   >
-                    <MessageCircle className="h-5 w-5 text-[#10B981]" />
+                    <MessageCircle className="h-4 w-4 text-[#10B981] sm:h-5 sm:w-5" />
                     <span>تواصل عبر واتساب</span>
                   </a>
                 </div>
@@ -405,68 +452,72 @@ export function ScrollytellingHero({
             </div>
 
             {/* Bottom 3 Real Numbers + Scroll Hint */}
-            <div className="mx-auto flex w-full max-w-7xl flex-col items-center justify-between gap-4 sm:flex-row">
-              <div className="glass-card-gold grid w-full max-w-2xl grid-cols-3 divide-x divide-x-reverse divide-[#D4AF37]/30 rounded-2xl py-3.5 text-center sm:py-4">
-                <div className="px-2 sm:px-4">
-                  <div className="font-display text-2xl font-black text-gold-gradient sm:text-3xl">
+            <div className="mx-auto flex w-full max-w-7xl flex-col items-center justify-between gap-3 sm:flex-row sm:gap-4">
+              <div className="glass-card-gold grid w-full max-w-2xl grid-cols-3 divide-x divide-x-reverse divide-[#D4AF37]/30 rounded-2xl py-2.5 text-center sm:py-4">
+                <div className="px-1.5 sm:px-4">
+                  <div className="font-display text-lg font-black text-gold-gradient sm:text-3xl">
                     0$
                   </div>
-                  <div className="mt-0.5 text-[11px] font-medium text-[#EFE9FA]/85 sm:text-xs">
+                  <div className="mt-0.5 text-[10px] leading-tight font-medium text-[#EFE9FA]/85 sm:text-xs">
                     شراء إجباري للانضمام
                   </div>
                 </div>
-                <div className="px-2 sm:px-4">
-                  <div className="font-display text-2xl font-black text-gold-gradient sm:text-3xl">
+                <div className="px-1.5 sm:px-4">
+                  <div className="font-display text-lg font-black text-gold-gradient sm:text-3xl">
                     37%
                   </div>
-                  <div className="mt-0.5 text-[11px] font-medium text-[#EFE9FA]/85 sm:text-xs">
+                  <div className="mt-0.5 text-[10px] leading-tight font-medium text-[#EFE9FA]/85 sm:text-xs">
                     عمولة تصل إلى 37%
                   </div>
                 </div>
-                <div className="px-2 sm:px-4">
-                  <div className="font-display text-2xl font-black text-gold-gradient sm:text-3xl">
+                <div className="px-1.5 sm:px-4">
+                  <div className="font-display text-lg font-black text-gold-gradient sm:text-3xl">
                     3 دقائق
                   </div>
-                  <div className="mt-0.5 text-[11px] font-medium text-[#EFE9FA]/85 sm:text-xs">
+                  <div className="mt-0.5 text-[10px] leading-tight font-medium text-[#EFE9FA]/85 sm:text-xs">
                     للتسجيل وتفعيل موقعك
                   </div>
                 </div>
               </div>
 
-              <div className="inline-flex shrink-0 items-center gap-2 rounded-full border border-[#D4AF37]/35 bg-[#120826]/75 px-4 py-2 text-xs font-bold text-[#F5E09B] backdrop-blur-md">
+              <div className="inline-flex shrink-0 items-center gap-2 rounded-full border border-[#D4AF37]/35 bg-[#120826]/75 px-3.5 py-1.5 text-[11px] font-bold text-[#F5E09B] backdrop-blur-md sm:px-4 sm:py-2 sm:text-xs">
                 <span>اسحب للغوص داخل التجربة</span>
                 <ArrowDown className="h-3.5 w-3.5 animate-bounce" />
               </div>
             </div>
           </div>
 
-          {/* STAGE 2 OVERLAY: Dive-In / Routine (p = 0.25..0.50) */}
+          {/* STAGE 2 OVERLAY: Dive-In / Routine (p = 0.23..0.52) */}
           <div
             style={{ opacity: stage2Opacity }}
-            className="pointer-events-none absolute inset-x-0 bottom-12 z-20 flex justify-center px-4 transition-opacity duration-200"
+            className="pointer-events-none absolute inset-x-0 bottom-7 z-20 flex justify-center px-4 transition-opacity duration-200 sm:bottom-12"
           >
-            <div className="glass-card-gold max-w-xl rounded-3xl px-6 py-5 text-center">
-              <span className="text-xs font-bold text-[#F5E09B]">02 • نقطة التحول</span>
-              <h2 className="font-display mt-1 text-2xl font-black text-white sm:text-3xl">
+            <div className="glass-card-gold w-full max-w-xl rounded-2xl px-5 py-4 text-center sm:rounded-3xl sm:px-6 sm:py-5">
+              <span className="text-[11px] font-bold text-[#F5E09B] sm:text-xs">
+                02 • نقطة التحول
+              </span>
+              <h2 className="font-display mt-1 text-lg font-black text-white sm:text-2xl lg:text-3xl">
                 لا تبع منتجات.. <span className="text-gold-gradient">فقط شارك روتينك اليومي</span>
               </h2>
-              <p className="mt-2 text-sm text-[#EFE9FA]/85">
+              <p className="mt-1.5 text-xs leading-relaxed text-[#EFE9FA]/85 sm:mt-2 sm:text-sm">
                 قهوة صباحية، عناية بالبشرة، ومكملات طبيعية تندمج بعفوية في محتواك دون تغيير هويتك أو الضغط على جمهورك.
               </p>
             </div>
           </div>
 
-          {/* STAGE 3 OVERLAY: Global System (p = 0.50..0.75) */}
+          {/* STAGE 3 OVERLAY: Global System (p = 0.50..0.77) */}
           <div
             style={{ opacity: stage3Opacity }}
-            className="pointer-events-none absolute inset-x-0 bottom-12 z-20 flex justify-center px-4 transition-opacity duration-200"
+            className="pointer-events-none absolute inset-x-0 bottom-7 z-20 flex justify-center px-4 transition-opacity duration-200 sm:bottom-12"
           >
-            <div className="glass-card-gold max-w-xl rounded-3xl px-6 py-5 text-center">
-              <span className="text-xs font-bold text-[#10B981]">03 • النظام العالمي</span>
-              <h2 className="font-display mt-1 text-2xl font-black text-white sm:text-3xl">
+            <div className="glass-card-gold w-full max-w-xl rounded-2xl px-5 py-4 text-center sm:rounded-3xl sm:px-6 sm:py-5">
+              <span className="text-[11px] font-bold text-[#10B981] sm:text-xs">
+                03 • النظام العالمي
+              </span>
+              <h2 className="font-display mt-1 text-lg font-black text-white sm:text-2xl lg:text-3xl">
                 موقعك الشخصي جاهز.. <span className="text-gold-gradient">وصفر أعباء لوجستية</span>
               </h2>
-              <p className="mt-2 text-sm text-[#EFE9FA]/85">
+              <p className="mt-1.5 text-xs leading-relaxed text-[#EFE9FA]/85 sm:mt-2 sm:text-sm">
                 اختر حتى 12 منتجاً في واجهة متجرك، وتتولى DXN المخزون والشحن والتوصيل في منظومة عالمية ممتدة لأكثر من 180 دولة.
               </p>
             </div>
@@ -478,19 +529,21 @@ export function ScrollytellingHero({
               opacity: stage4Opacity,
               pointerEvents: stage4Opacity > 0.2 ? 'auto' : 'none',
             }}
-            className="absolute inset-x-0 bottom-12 z-20 flex justify-center px-4 transition-opacity duration-200"
+            className="absolute inset-x-0 bottom-7 z-20 flex justify-center px-4 transition-opacity duration-200 sm:bottom-12"
           >
-            <div className="glass-card-gold max-w-xl rounded-3xl px-6 py-5 text-center">
-              <span className="text-xs font-bold text-[#F5E09B]">04 • الأصل الرقمي المستدام</span>
-              <h2 className="font-display mt-1 text-2xl font-black text-white sm:text-3xl">
+            <div className="glass-card-gold w-full max-w-xl rounded-2xl px-5 py-4 text-center sm:rounded-3xl sm:px-6 sm:py-5">
+              <span className="text-[11px] font-bold text-[#F5E09B] sm:text-xs">
+                04 • الأصل الرقمي المستدام
+              </span>
+              <h2 className="font-display mt-1 text-lg font-black text-white sm:text-2xl lg:text-3xl">
                 محرك أرباح مزدوج <span className="text-gold-gradient">ينمو معك شهراً بعد شهر</span>
               </h2>
-              <p className="mt-2 text-sm text-[#EFE9FA]/85">
+              <p className="mt-1.5 text-xs leading-relaxed text-[#EFE9FA]/85 sm:mt-2 sm:text-sm">
                 ربح مباشر بالتجزئة (دون شرط 100 PV) + عمولات شبكة عمل تصل إلى 37% ومكافآت ورحلات دولية بإشراف المدربة خديجة إبراهيم.
               </p>
               <a
                 href="#apply"
-                className="btn-gold mt-4 inline-flex items-center gap-2 rounded-full px-6 py-2.5 text-xs font-extrabold sm:text-sm"
+                className="btn-gold mt-3.5 inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-extrabold sm:mt-4 sm:px-6 sm:text-sm"
               >
                 <Sparkles className="h-4 w-4" />
                 <span>احجز لقاءك التعريفي الآن</span>
@@ -500,13 +553,13 @@ export function ScrollytellingHero({
         </div>
       </section>
 
-      {/* Seamless Target Audience Marquee Bar immediately below the 500vh stage */}
-      <div className="relative z-10 w-full overflow-hidden border-y border-[#D8CEF2]/12 bg-[#170A32]/85 py-3.5 backdrop-blur-md">
-        <div className="animate-marquee flex items-center gap-4">
+      {/* Seamless Target Audience Marquee Bar immediately below the scrollytelling stage */}
+      <div className="relative z-10 w-full overflow-hidden border-y border-[#D8CEF2]/12 bg-[#170A32]/85 py-3 backdrop-blur-md sm:py-3.5">
+        <div className="animate-marquee flex items-center gap-3 sm:gap-4">
           {[...AUDIENCE_PILLS, ...AUDIENCE_PILLS].map((pill, idx) => (
             <span
               key={idx}
-              className="inline-flex shrink-0 items-center gap-2 rounded-full border border-[#D4AF37]/25 bg-[#231147]/75 px-4 py-1.5 text-xs font-semibold text-[#EFE9FA] sm:text-sm"
+              className="inline-flex shrink-0 items-center gap-2 rounded-full border border-[#D4AF37]/25 bg-[#231147]/75 px-3.5 py-1 text-xs font-semibold text-[#EFE9FA] sm:px-4 sm:py-1.5 sm:text-sm"
             >
               <span className="h-1.5 w-1.5 rounded-full bg-[#D4AF37]" />
               {pill}

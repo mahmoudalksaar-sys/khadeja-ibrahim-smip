@@ -18,6 +18,8 @@
     color: #f4f0fc;
     direction: rtl;
     overflow-x: clip;
+    -webkit-tap-highlight-color: transparent;
+    text-size-adjust: 100%;
   }
 
   h1,
@@ -113,16 +115,24 @@
 .outlined-display-text {
   background: linear-gradient(
     180deg,
-    rgba(255, 252, 240, 0.46) 0%,
-    rgba(245, 224, 155, 0.24) 52%,
-    rgba(216, 206, 242, 0.12) 100%
+    rgba(255, 252, 240, 0.48) 0%,
+    rgba(245, 224, 155, 0.25) 52%,
+    rgba(216, 206, 242, 0.13) 100%
   );
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  -webkit-text-stroke: 1.8px rgba(255, 242, 196, 0.78);
-  filter: drop-shadow(0 12px 30px rgba(10, 4, 24, 0.68))
-    drop-shadow(0 0 24px rgba(212, 175, 55, 0.32));
+  -webkit-text-stroke: 1.25px rgba(255, 242, 196, 0.78);
+  filter: drop-shadow(0 10px 24px rgba(10, 4, 24, 0.68))
+    drop-shadow(0 0 20px rgba(212, 175, 55, 0.3));
+}
+
+@media (min-width: 768px) {
+  .outlined-display-text {
+    -webkit-text-stroke: 1.8px rgba(255, 242, 196, 0.78);
+    filter: drop-shadow(0 12px 30px rgba(10, 4, 24, 0.68))
+      drop-shadow(0 0 24px rgba(212, 175, 55, 0.32));
+  }
 }
 
 /* Seamless logo vignette blend */

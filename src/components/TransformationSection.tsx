@@ -67,7 +67,7 @@ export function TransformationSection() {
   const adPathLength = useTransform(scrollYProgress, [0, 0.85], [0.05, 1]);
 
   return (
-    <section id="idea" className="relative z-10 py-20 sm:py-28">
+    <section id="idea" className="relative z-10 py-14 sm:py-20 lg:py-28">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Section Heading */}
         <motion.div
@@ -81,7 +81,7 @@ export function TransformationSection() {
             <Sparkles className="h-3.5 w-3.5" />
             المرحلة 02 • نقطة التحول
           </span>
-          <h2 className="font-display mt-4 text-3xl font-black text-white sm:text-4xl lg:text-5xl">
+          <h2 className="font-display mt-3.5 text-2xl leading-[1.3] font-black text-white sm:mt-4 sm:text-4xl lg:text-5xl">
             وداعاً <span className="text-[#9B8CC4]">للإرهاق الإعلاني</span>.. أهلاً{' '}
             <span className="text-gold-gradient">ببناء الأصول الرقمية</span>
           </h2>
@@ -294,7 +294,7 @@ export function TransformationSection() {
             </div>
           </motion.div>
 
-          <div className="mt-7 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-6 grid grid-cols-2 gap-3 sm:mt-7 sm:gap-5 lg:grid-cols-4">
             {LIFESTYLE_PRODUCTS.map((product, idx) => (
               <motion.div
                 key={product.name}
@@ -302,22 +302,26 @@ export function TransformationSection() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.25 }}
                 transition={{ duration: 0.5, delay: idx * 0.08 }}
-                className="glass-card group overflow-hidden rounded-3xl p-3 transition-all duration-300 hover:-translate-y-1.5 hover:border-[#D4AF37]/45"
+                className="glass-card group overflow-hidden rounded-2xl p-2 transition-all duration-300 hover:-translate-y-1.5 hover:border-[#D4AF37]/45 sm:rounded-3xl sm:p-3"
               >
-                <div className="relative aspect-square overflow-hidden rounded-2xl bg-[#180B33]">
+                <div className="relative aspect-square overflow-hidden rounded-xl bg-[#180B33] sm:rounded-2xl">
                   <img
                     src={product.image}
                     alt={product.name}
                     loading="lazy"
                     className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                   />
-                  <span className="absolute top-3 right-3 rounded-full border border-[#D4AF37]/40 bg-[#120826]/80 px-3 py-1 text-[11px] font-bold text-[#F5E09B] backdrop-blur-md">
+                  <span className="absolute top-2 right-2 rounded-full border border-[#D4AF37]/40 bg-[#120826]/85 px-2.5 py-0.5 text-[10px] font-bold text-[#F5E09B] backdrop-blur-md sm:top-3 sm:right-3 sm:px-3 sm:py-1 sm:text-[11px]">
                     {product.tag}
                   </span>
                 </div>
-                <div className="flex items-center justify-between px-2 pt-3.5 pb-1.5">
-                  <h4 className="font-display text-base font-bold text-white">{product.name}</h4>
-                  <span className="text-xs font-semibold text-[#10B981]">{product.profit}</span>
+                <div className="flex flex-col gap-0.5 px-1.5 pt-2.5 pb-1 sm:flex-row sm:items-center sm:justify-between sm:px-2 sm:pt-3.5 sm:pb-1.5">
+                  <h4 className="font-display text-xs font-bold text-white sm:text-base">
+                    {product.name}
+                  </h4>
+                  <span className="text-[11px] font-semibold text-[#10B981] sm:text-xs">
+                    {product.profit}
+                  </span>
                 </div>
               </motion.div>
             ))}
@@ -341,7 +345,40 @@ export function TransformationSection() {
             <ShieldCheck className="hidden h-6 w-6 text-[#D4AF37] sm:block" />
           </div>
 
-          <div className="overflow-x-auto">
+          {/* Mobile-Native Stacked Comparison Cards (zero horizontal scroll on phones) */}
+          <div className="divide-y divide-white/10 md:hidden">
+            {COMPARISON_ROWS.map((row) => (
+              <div key={row.feature} className="space-y-2.5 p-4">
+                <div className="font-display text-sm font-black text-white">{row.feature}</div>
+                <div className="rounded-xl border border-[#D4AF37]/30 bg-[#D4AF37]/10 p-3 text-xs font-semibold text-[#F5E09B]">
+                  <div className="mb-1 text-[10px] font-bold text-[#10B981]">
+                    برنامج مؤثرين DXN (SMIP)
+                  </div>
+                  <span className="inline-flex items-start gap-1.5">
+                    <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#10B981]" />
+                    <span>{row.dxn}</span>
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 gap-2 text-[11px]">
+                  <div className="rounded-xl border border-white/8 bg-[#120826]/70 p-2.5 text-[#D8CEF2]/80">
+                    <div className="mb-1 text-[10px] font-bold text-[#9B8CC4]">
+                      التجارة الإلكترونية
+                    </div>
+                    {row.ecom}
+                  </div>
+                  <div className="rounded-xl border border-white/8 bg-[#120826]/70 p-2.5 text-[#D8CEF2]/75">
+                    <div className="mb-1 text-[10px] font-bold text-[#9B8CC4]">
+                      الإعلانات التقليدية
+                    </div>
+                    {row.ads}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Desktop & Tablet Comparison Table */}
+          <div className="hidden overflow-x-auto md:block">
             <table className="w-full min-w-[660px] text-right text-sm">
               <thead>
                 <tr className="border-b border-white/10 bg-[#1A0C38]/75 text-xs font-bold text-[#D8CEF2]">

@@ -21,7 +21,7 @@ export function JourneyNodesSection() {
   const lineScaleY = useTransform(scrollYProgress, [0, 1], [0, 1]);
 
   return (
-    <section id="journey" className="relative z-10 py-20 sm:py-28">
+    <section id="journey" className="relative z-10 py-14 sm:py-20 lg:py-28">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <motion.div
           initial={{ opacity: 0, y: 24 }}
@@ -34,7 +34,7 @@ export function JourneyNodesSection() {
             <Sparkles className="h-3.5 w-3.5" />
             المرحلة 03 • رحلتك في 4 خطوات
           </span>
-          <h2 className="font-display mt-4 text-3xl font-black text-white sm:text-4xl lg:text-5xl">
+          <h2 className="font-display mt-3.5 text-2xl leading-[1.3] font-black text-white sm:mt-4 sm:text-4xl lg:text-5xl">
             كيف تبدأ رحلتك <span className="text-gold-gradient">بأبسط خطوات ممكنة؟</span>
           </h2>
           <p className="mt-4 text-base text-[#D8CEF2]/80">
@@ -43,11 +43,11 @@ export function JourneyNodesSection() {
         </motion.div>
 
         {/* Scroll-Driven Timeline Container */}
-        <div ref={containerRef} className="relative mt-16">
+        <div ref={containerRef} className="relative mt-12 sm:mt-16">
           {/* Center Golden Vertical Track (desktop) / Right Track (mobile RTL) */}
           <div
             aria-hidden="true"
-            className="absolute top-0 bottom-0 right-6 w-1 rounded-full bg-white/10 md:right-1/2 md:translate-x-1/2"
+            className="absolute top-0 bottom-0 right-4 w-1 rounded-full bg-white/10 sm:right-6 md:right-1/2 md:translate-x-1/2"
           >
             <motion.div
               style={{ scaleY: lineScaleY, transformOrigin: 'top center' }}

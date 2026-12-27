@@ -108,7 +108,7 @@ export function FaqAndApplySection() {
   return (
     <>
       {/* FAQ Section */}
-      <section id="faq" className="relative z-10 py-16 sm:py-24">
+      <section id="faq" className="relative z-10 py-12 sm:py-20 lg:py-24">
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
           <motion.div
             initial={{ opacity: 0, y: 24 }}
@@ -121,7 +121,7 @@ export function FaqAndApplySection() {
               <HelpCircle className="h-3.5 w-3.5" />
               الأسئلة الشائعة
             </span>
-            <h2 className="font-display mt-4 text-3xl font-black text-white sm:text-4xl">
+            <h2 className="font-display mt-3.5 text-2xl leading-[1.3] font-black text-white sm:mt-4 sm:text-4xl">
               كل ما تحتاج إلى معرفته <span className="text-gold-gradient">قبل البدء.</span>
             </h2>
           </motion.div>
@@ -175,7 +175,7 @@ export function FaqAndApplySection() {
       </section>
 
       {/* Final Split Application Section (Coach Khadeja Bio + Smart WhatsApp Form) */}
-      <section id="apply" className="relative z-10 py-16 sm:py-24">
+      <section id="apply" className="relative z-10 py-12 sm:py-20 lg:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 items-stretch gap-8 lg:grid-cols-12">
             {/* Right Side: Coach Khadeja Ibrahim Executive Card */}
