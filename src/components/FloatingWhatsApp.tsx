@@ -6,7 +6,11 @@ export function FloatingWhatsApp() {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setVisible(window.scrollY > 360);
+    const onScroll = () => {
+      const heroEl = document.getElementById('hero');
+      const threshold = heroEl ? Math.max(heroEl.offsetHeight - window.innerHeight * 0.9, 1400) : 1800;
+      setVisible(window.scrollY >= threshold);
+    };
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
     return () => window.removeEventListener('scroll', onScroll);

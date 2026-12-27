@@ -17,6 +17,41 @@ const STAGES = [
   { id: 3, label: 'الانطلاق', outlineWord: 'استدامة', pStart: 0.75, pEnd: 1.0 },
 ];
 
+const STAGE_CONTENT: Record<
+  number,
+  { badge: string; badgeColor: string; titleStart: string; titleGold: string; body: string; cta?: boolean }
+> = {
+  0: {
+    badge: '01 • نقطة الانطلاق',
+    badgeColor: 'text-[#F5E09B]',
+    titleStart: 'تأثيرك اليومي',
+    titleGold: 'هو أعظم أصولك الرقمية',
+    body: 'كل قصة تشاركها وثقة يضعها جمهورك فيك هي بداية مشروع تجاري حقيقي ومستدام.',
+  },
+  1: {
+    badge: '02 • نقطة التحول',
+    badgeColor: 'text-[#F5E09B]',
+    titleStart: 'لا تبع منتجات..',
+    titleGold: 'فقط شارك روتينك اليومي',
+    body: 'قهوة صباحية، عناية بالبشرة، ومكملات طبيعية تندمج بعفوية في محتواك دون تغيير هويتك أو الضغط على جمهورك.',
+  },
+  2: {
+    badge: '03 • النظام العالمي',
+    badgeColor: 'text-[#10B981]',
+    titleStart: 'موقعك الشخصي جاهز..',
+    titleGold: 'وصفر أعباء لوجستية',
+    body: 'اختر حتى 12 منتجاً في واجهة متجرك، وتتولى DXN المخزون والشحن والتوصيل في منظومة عالمية ممتدة لأكثر من 180 دولة.',
+  },
+  3: {
+    badge: '04 • الأصل الرقمي المستدام',
+    badgeColor: 'text-[#F5E09B]',
+    titleStart: 'محرك أرباح مزدوج',
+    titleGold: 'ينمو معك شهراً بعد شهر',
+    body: 'ربح مباشر بالتجزئة (دون شرط 100 PV) + عمولات شبكة عمل تصل إلى 37% ومكافآت ورحلات دولية بإشراف المدربة خديجة إبراهيم.',
+    cta: true,
+  },
+};
+
 const PINNED_LABELS = [
   {
     text: '0$ تكلفة انضمام',
@@ -263,16 +298,8 @@ export function ScrollytellingHero({
   };
 
   const heroIntroOpacity = Math.max(0, Math.min(1, 1 - uiProgress / 0.18));
-  const stage2Opacity =
-    uiProgress > 0.23 && uiProgress < 0.52
-      ? Math.min(1, (uiProgress - 0.23) / 0.07, (0.52 - uiProgress) / 0.07)
-      : 0;
-  const stage3Opacity =
-    uiProgress > 0.5 && uiProgress < 0.77
-      ? Math.min(1, (uiProgress - 0.5) / 0.07, (0.77 - uiProgress) / 0.07)
-      : 0;
-  const stage4Opacity =
-    uiProgress > 0.75 ? Math.min(1, (uiProgress - 0.75) / 0.08) : 0;
+  const narrativeOpacity = Math.min(1, Math.max(0, (uiProgress - 0.16) / 0.08));
+  const currentContent = STAGE_CONTENT[activeStageIndex];
 
   const waUrl = buildWhatsAppUrl(
     'السلام عليكم أستاذة خديجة، أرغب بالاستفسار عن الانضمام لبرنامج دعم المؤثرين من DXN (SMIP).'
@@ -318,22 +345,59 @@ export function ScrollytellingHero({
             </div>
           )}
 
-          {/* Translucent Frosted-Blur Glass Display Word Over Visuals (Zero stroke overlap) */}
+          {/* Unified Frosted Glass Word + Luminous Golden Pointer Beam + Close Dialog Card */}
           <div
-            aria-hidden="true"
-            style={{ opacity: Math.min(1, Math.max(0, (uiProgress - 0.15) / 0.09)) }}
-            className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center overflow-hidden px-4 pb-36 transition-opacity duration-300 sm:pb-32"
+            style={{
+              opacity: narrativeOpacity,
+              pointerEvents: narrativeOpacity > 0.2 ? 'auto' : 'none',
+            }}
+            className="absolute inset-0 z-20 flex flex-col items-center justify-center px-4 pt-20 pb-10 transition-opacity duration-300"
           >
             <motion.div
               key={activeStage.outlineWord}
-              initial={{ opacity: 0, scale: 0.94, y: 12 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              transition={{ duration: 0.5, ease: 'easeOut' }}
-              className="glass-word-plaque rounded-full px-9 py-3 sm:px-14 sm:py-4"
+              initial={{ opacity: 0, y: 14, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ duration: 0.45, ease: 'easeOut' }}
+              className="flex w-full max-w-xl flex-col items-center"
             >
-              <span className="outlined-display-text block select-none text-center text-[clamp(2.8rem,11vw,7.2rem)] leading-[1.15] font-bold">
-                {activeStage.outlineWord}
-              </span>
+              {/* Luxury Frosted-Blur Glass Word Plaque */}
+              <div className="glass-word-plaque relative inline-flex items-center gap-3 rounded-full px-8 py-2.5 sm:gap-4 sm:px-12 sm:py-3.5">
+                <Sparkles className="h-4 w-4 text-[#F5E09B]/85 sm:h-5 sm:w-5" />
+                <span className="outlined-display-text block select-none text-center text-[clamp(2.4rem,10vw,5.4rem)] leading-[1.18] font-bold">
+                  {activeStage.outlineWord}
+                </span>
+                <Sparkles className="h-4 w-4 text-[#F5E09B]/85 sm:h-5 sm:w-5" />
+              </div>
+
+              {/* Luminous Vertical Golden Pointer Beam connecting Word -> Explanation Card */}
+              <div className="flex flex-col items-center" aria-hidden="true">
+                <div className="h-2 w-2 rounded-full bg-[#F5E09B] shadow-[0_0_14px_#F5E09B]" />
+                <div className="glow-connector-line h-10 sm:h-12" />
+                <div className="h-2.5 w-2.5 rounded-full bg-[#10B981] shadow-[0_0_16px_#10B981] ring-4 ring-[#10B981]/25" />
+              </div>
+
+              {/* Connected Explanation Dialog Card (centered & well above bottom edge) */}
+              <div className="glass-card-gold mt-1 w-full rounded-2xl px-5 py-4 text-center sm:rounded-3xl sm:px-7 sm:py-5">
+                <span className={`text-[11px] font-bold sm:text-xs ${currentContent.badgeColor}`}>
+                  {currentContent.badge}
+                </span>
+                <h2 className="font-hero mt-1 text-lg font-extrabold text-white sm:text-2xl">
+                  {currentContent.titleStart}{' '}
+                  <span className="text-gold-gradient">{currentContent.titleGold}</span>
+                </h2>
+                <p className="mt-1.5 text-xs leading-relaxed text-[#EFE9FA]/90 sm:mt-2 sm:text-sm">
+                  {currentContent.body}
+                </p>
+                {currentContent.cta && (
+                  <a
+                    href="#apply"
+                    className="btn-gold mt-3.5 inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-extrabold sm:mt-4 sm:px-6 sm:text-sm"
+                  >
+                    <Sparkles className="h-4 w-4" />
+                    <span>احجز لقاءك التعريفي الآن</span>
+                  </a>
+                )}
+              </div>
             </motion.div>
           </div>
 
@@ -494,69 +558,6 @@ export function ScrollytellingHero({
             </div>
           </div>
 
-          {/* STAGE 2 OVERLAY: Dive-In / Routine (p = 0.23..0.52) */}
-          <div
-            style={{ opacity: stage2Opacity }}
-            className="pointer-events-none absolute inset-x-0 bottom-7 z-20 flex justify-center px-4 transition-opacity duration-200 sm:bottom-12"
-          >
-            <div className="glass-card-gold w-full max-w-xl rounded-2xl px-5 py-4 text-center sm:rounded-3xl sm:px-6 sm:py-5">
-              <span className="text-[11px] font-bold text-[#F5E09B] sm:text-xs">
-                02 • نقطة التحول
-              </span>
-              <h2 className="font-display mt-1 text-lg font-black text-white sm:text-2xl lg:text-3xl">
-                لا تبع منتجات.. <span className="text-gold-gradient">فقط شارك روتينك اليومي</span>
-              </h2>
-              <p className="mt-1.5 text-xs leading-relaxed text-[#EFE9FA]/85 sm:mt-2 sm:text-sm">
-                قهوة صباحية، عناية بالبشرة، ومكملات طبيعية تندمج بعفوية في محتواك دون تغيير هويتك أو الضغط على جمهورك.
-              </p>
-            </div>
-          </div>
-
-          {/* STAGE 3 OVERLAY: Global System (p = 0.50..0.77) */}
-          <div
-            style={{ opacity: stage3Opacity }}
-            className="pointer-events-none absolute inset-x-0 bottom-7 z-20 flex justify-center px-4 transition-opacity duration-200 sm:bottom-12"
-          >
-            <div className="glass-card-gold w-full max-w-xl rounded-2xl px-5 py-4 text-center sm:rounded-3xl sm:px-6 sm:py-5">
-              <span className="text-[11px] font-bold text-[#10B981] sm:text-xs">
-                03 • النظام العالمي
-              </span>
-              <h2 className="font-display mt-1 text-lg font-black text-white sm:text-2xl lg:text-3xl">
-                موقعك الشخصي جاهز.. <span className="text-gold-gradient">وصفر أعباء لوجستية</span>
-              </h2>
-              <p className="mt-1.5 text-xs leading-relaxed text-[#EFE9FA]/85 sm:mt-2 sm:text-sm">
-                اختر حتى 12 منتجاً في واجهة متجرك، وتتولى DXN المخزون والشحن والتوصيل في منظومة عالمية ممتدة لأكثر من 180 دولة.
-              </p>
-            </div>
-          </div>
-
-          {/* STAGE 4 OVERLAY: Digital Asset & Sustainability (p = 0.75..1.00) */}
-          <div
-            style={{
-              opacity: stage4Opacity,
-              pointerEvents: stage4Opacity > 0.2 ? 'auto' : 'none',
-            }}
-            className="absolute inset-x-0 bottom-7 z-20 flex justify-center px-4 transition-opacity duration-200 sm:bottom-12"
-          >
-            <div className="glass-card-gold w-full max-w-xl rounded-2xl px-5 py-4 text-center sm:rounded-3xl sm:px-6 sm:py-5">
-              <span className="text-[11px] font-bold text-[#F5E09B] sm:text-xs">
-                04 • الأصل الرقمي المستدام
-              </span>
-              <h2 className="font-display mt-1 text-lg font-black text-white sm:text-2xl lg:text-3xl">
-                محرك أرباح مزدوج <span className="text-gold-gradient">ينمو معك شهراً بعد شهر</span>
-              </h2>
-              <p className="mt-1.5 text-xs leading-relaxed text-[#EFE9FA]/85 sm:mt-2 sm:text-sm">
-                ربح مباشر بالتجزئة (دون شرط 100 PV) + عمولات شبكة عمل تصل إلى 37% ومكافآت ورحلات دولية بإشراف المدربة خديجة إبراهيم.
-              </p>
-              <a
-                href="#apply"
-                className="btn-gold mt-3.5 inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-extrabold sm:mt-4 sm:px-6 sm:text-sm"
-              >
-                <Sparkles className="h-4 w-4" />
-                <span>احجز لقاءك التعريفي الآن</span>
-              </a>
-            </div>
-          </div>
         </div>
       </section>
 
