@@ -318,21 +318,23 @@ export function ScrollytellingHero({
             </div>
           )}
 
-          {/* Giant Frosted Glass Display Word Over Visuals (appears cleanly once scroll begins) */}
+          {/* Translucent Frosted-Blur Glass Display Word Over Visuals (Zero stroke overlap) */}
           <div
             aria-hidden="true"
             style={{ opacity: Math.min(1, Math.max(0, (uiProgress - 0.15) / 0.09)) }}
             className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center overflow-hidden px-4 pb-36 transition-opacity duration-300 sm:pb-32"
           >
-            <motion.span
+            <motion.div
               key={activeStage.outlineWord}
               initial={{ opacity: 0, scale: 0.94, y: 12 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               transition={{ duration: 0.5, ease: 'easeOut' }}
-              className="outlined-display-text font-display select-none text-center text-[clamp(3.3rem,15vw,10.5rem)] leading-none font-black"
+              className="glass-word-plaque rounded-full px-9 py-3 sm:px-14 sm:py-4"
             >
-              {activeStage.outlineWord}
-            </motion.span>
+              <span className="outlined-display-text block select-none text-center text-[clamp(2.8rem,11vw,7.2rem)] leading-[1.15] font-bold">
+                {activeStage.outlineWord}
+              </span>
+            </motion.div>
           </div>
 
           {/* Pinned Percentage Callout Labels (Tablet & Desktop) */}
