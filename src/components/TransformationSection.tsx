@@ -115,10 +115,25 @@ export function TransformationSection() {
                 </span>
               </div>
 
-              <div className="relative rounded-2xl border border-white/10 bg-[#0F0621]/85 p-4 sm:p-6">
+              <div className="relative rounded-2xl border border-white/10 bg-[#0F0621]/85 p-4 pt-12 sm:p-6 sm:pt-12">
+                {/* Crisp HTML Badges (always readable on mobile & desktop, never shrunk by SVG viewBox) */}
+                <div className="pointer-events-none absolute top-3 right-3 z-10 sm:top-4 sm:right-5">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[#10B981]/45 bg-[#10B981]/15 px-3 py-1 text-xs font-extrabold text-[#34D399] shadow-[0_0_18px_rgba(16,185,129,0.25)] backdrop-blur-md sm:px-3.5 sm:py-1.5 sm:text-sm">
+                    <span className="h-2 w-2 rounded-full bg-[#10B981]" />
+                    نمو مستدام ومتراكم ↑
+                  </span>
+                </div>
+
+                <div className="pointer-events-none absolute top-[44%] left-3 z-10 sm:top-[38%] sm:left-6">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D8CEF2]/30 bg-[#1B0D38]/90 px-3 py-1 text-xs font-bold text-[#EFE9FA] shadow-[0_6px_18px_rgba(0,0,0,0.45)] backdrop-blur-md sm:px-3.5 sm:py-1.5 sm:text-sm">
+                    <span className="h-2 w-2 rounded-full bg-[#9B8CC4]" />
+                    منشور واحد ثم يتوقف الدخل
+                  </span>
+                </div>
+
                 <svg
-                  viewBox="0 0 600 260"
-                  className="h-56 w-full overflow-visible sm:h-64"
+                  viewBox="0 0 600 240"
+                  className="h-52 w-full overflow-visible sm:h-64"
                   fill="none"
                 >
                   <defs>
@@ -137,7 +152,7 @@ export function TransformationSection() {
                   </defs>
 
                   {/* Subtle horizontal grid */}
-                  {[45, 100, 155, 210].map((y) => (
+                  {[35, 90, 145, 200].map((y) => (
                     <line
                       key={y}
                       x1="20"
@@ -151,9 +166,9 @@ export function TransformationSection() {
 
                   {/* Jagged Traditional Ad Line (peaks once, drops to zero) */}
                   <motion.path
-                    d="M 30 220 L 95 218 L 135 125 L 175 216 L 260 220 L 340 220 L 420 220 L 570 220"
-                    stroke="rgba(155, 140, 196, 0.55)"
-                    strokeWidth="3"
+                    d="M 30 210 L 95 208 L 135 115 L 175 206 L 260 210 L 340 210 L 420 210 L 570 210"
+                    stroke="rgba(184, 170, 224, 0.7)"
+                    strokeWidth="3.2"
                     strokeDasharray="6 5"
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -162,36 +177,13 @@ export function TransformationSection() {
 
                   {/* Radiant Golden-Emerald SMIP Curve */}
                   <motion.path
-                    d="M 30 218 C 130 212, 210 185, 300 142 C 395 96, 480 62, 570 28"
+                    d="M 30 208 C 130 202, 210 175, 300 132 C 395 86, 480 52, 570 18"
                     stroke="url(#smipCurve)"
                     strokeWidth="5"
                     strokeLinecap="round"
                     filter="url(#curveGlow)"
                     style={{ pathLength: smipPathLength }}
                   />
-
-                  {/* Labels */}
-                  <text
-                    x="135"
-                    y="108"
-                    fill="#9B8CC4"
-                    fontSize="12"
-                    fontFamily="Tajawal, sans-serif"
-                    textAnchor="middle"
-                  >
-                    منشور واحد ثم يتوقف الدخل
-                  </text>
-                  <text
-                    x="470"
-                    y="22"
-                    fill="#10B981"
-                    fontSize="13"
-                    fontWeight="700"
-                    fontFamily="Cairo, sans-serif"
-                    textAnchor="middle"
-                  >
-                    نمو مستدام ومتراكم ↑
-                  </text>
                 </svg>
               </div>
             </div>
