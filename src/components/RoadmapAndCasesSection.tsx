@@ -12,7 +12,7 @@ import { AnimatedCounter } from './AnimatedCounter';
 
 const DXN_CERTIFICATES_URL =
   'https://drive.google.com/file/d/1IJ8L-B526pQCqtFPyKXLpLbl_JultfAU/view?usp=drivesdk';
-const DXN_OFFICIAL_SITE_URL = 'https://www.dxn2u.com/';
+const DXN_OFFICIAL_SITE_URL = 'https://www.dxn2u.com/award/index.php';
 
 const ROADMAP_PHASES = [
   {
@@ -214,7 +214,7 @@ export function RoadmapAndCasesSection() {
               rel="noopener noreferrer"
               className="glass-card inline-flex items-center justify-center gap-2 rounded-2xl px-5 py-3.5 text-xs font-bold text-[#EFE9FA] transition-all hover:border-[#D4AF37]/50 hover:text-[#F5E09B] sm:text-sm"
             >
-              <span>الموقع الرسمي لشركة DXN</span>
+              <span>الجوائز والشهادات على موقع DXN الرسمي</span>
               <ExternalLink className="h-4 w-4 text-[#F5E09B]" />
             </a>
           </div>
