@@ -488,7 +488,7 @@ export function ScrollytellingHero({
             className="absolute inset-0 z-20 flex flex-col justify-between bg-gradient-to-t from-[#120826]/95 via-[#120826]/65 to-[#120826]/35 px-4 pt-20 pb-5 transition-opacity duration-200 sm:bg-gradient-to-l sm:from-[#120826]/92 sm:via-[#120826]/58 sm:to-[#120826]/10 sm:px-8 sm:pt-24 sm:pb-6 lg:px-14"
           >
             <div className="mx-auto flex w-full max-w-7xl flex-1 items-center">
-              <div className="w-full max-w-2xl text-right">
+              <div className="w-full max-w-3xl text-right">
                 {/* Top Executive Badge */}
                 <div className="mb-3.5 inline-flex max-w-full items-center gap-2 rounded-full border border-[#D4AF37]/45 bg-[#120826]/80 px-3.5 py-1 text-[11px] font-bold text-[#F5E09B] shadow-[0_8px_24px_rgba(0,0,0,0.45)] backdrop-blur-md sm:mb-5 sm:px-4 sm:py-1.5 sm:text-sm">
                   <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#F5E09B] sm:h-4 sm:w-4" />
@@ -504,7 +504,7 @@ export function ScrollytellingHero({
                   <span className="mt-0.5 block text-[clamp(1.5rem,5.6vw,2.85rem)] text-[#EFE9FA]/95">
                     وتؤثر يومياً..
                   </span>
-                  <span className="text-gold-gradient mt-2.5 block whitespace-nowrap text-[clamp(1.06rem,4.35vw,2.45rem)] font-black leading-[1.35]">
+                  <span className="text-gold-gradient mt-2.5 block whitespace-nowrap text-[clamp(1.02rem,3.6vw,2.15rem)] font-black leading-[1.38]">
                     حوّل تأثيرك إلى مشروعك التجاري الخاص
                   </span>
                 </h1>
