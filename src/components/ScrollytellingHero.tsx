@@ -10,11 +10,12 @@ interface ScrollytellingHeroProps {
   onLoadComplete: () => void;
 }
 
+// Hero intro uses p: 0.00 -> 0.16, and the remaining 0.84 is split 100% equally (0.21 each) across all 4 stages
 const STAGES = [
-  { id: 0, label: 'التأثير', outlineWord: 'تأثيرك', pStart: 0.0, pEnd: 0.25 },
-  { id: 1, label: 'التحول', outlineWord: 'الروتين', pStart: 0.25, pEnd: 0.5 },
-  { id: 2, label: 'النظام', outlineWord: 'العالمية', pStart: 0.5, pEnd: 0.75 },
-  { id: 3, label: 'الانطلاق', outlineWord: 'استدامة', pStart: 0.75, pEnd: 1.0 },
+  { id: 0, label: 'التأثير', outlineWord: 'تأثيرك', pStart: 0.16, pEnd: 0.37 },
+  { id: 1, label: 'التحول', outlineWord: 'الروتين', pStart: 0.37, pEnd: 0.58 },
+  { id: 2, label: 'النظام', outlineWord: 'العالمية', pStart: 0.58, pEnd: 0.79 },
+  { id: 3, label: 'الانطلاق', outlineWord: 'استدامة', pStart: 0.79, pEnd: 1.0 },
 ];
 
 const STAGE_CONTENT: Record<
@@ -58,32 +59,32 @@ const PINNED_LABELS = [
     sub: 'بدون شراء إجباري',
     top: '22%',
     left: '16%',
-    pMin: 0.16,
-    pMax: 0.34,
+    pMin: 0.18,
+    pMax: 0.36,
   },
   {
     text: 'موقعك الجاهز مجاناً',
     sub: 'رابط شخصي في البايو',
     top: '23%',
     left: '70%',
-    pMin: 0.32,
-    pMax: 0.54,
+    pMin: 0.38,
+    pMax: 0.57,
   },
   {
     text: 'صفر مخزون وشحن',
     sub: 'DXN تتولى التوصيل عالمياً',
     top: '60%',
     left: '17%',
-    pMin: 0.52,
-    pMax: 0.76,
+    pMin: 0.59,
+    pMax: 0.78,
   },
   {
     text: 'عمولة تصل إلى 37%',
     sub: '+ ربح تجزئة فوري',
     top: '24%',
     left: '68%',
-    pMin: 0.74,
-    pMax: 0.98,
+    pMin: 0.8,
+    pMax: 0.99,
   },
 ];
 
@@ -286,7 +287,8 @@ export function ScrollytellingHero({
     };
   }, []);
 
-  const activeStageIndex = Math.min(3, Math.floor(uiProgress * 4));
+  const activeStageIndex =
+    uiProgress < 0.37 ? 0 : uiProgress < 0.58 ? 1 : uiProgress < 0.79 ? 2 : 3;
   const activeStage = STAGES[activeStageIndex];
 
   const scrollToStage = (pTarget: number) => {
@@ -297,8 +299,8 @@ export function ScrollytellingHero({
     window.scrollTo({ top: targetTop, behavior: 'smooth' });
   };
 
-  const heroIntroOpacity = Math.max(0, Math.min(1, 1 - uiProgress / 0.18));
-  const narrativeOpacity = Math.min(1, Math.max(0, (uiProgress - 0.16) / 0.08));
+  const heroIntroOpacity = Math.max(0, Math.min(1, 1 - Math.max(0, uiProgress - 0.04) / 0.11));
+  const narrativeOpacity = Math.min(1, Math.max(0, (uiProgress - 0.14) / 0.06));
   const currentContent = STAGE_CONTENT[activeStageIndex];
 
   const waUrl = buildWhatsAppUrl(
@@ -310,7 +312,7 @@ export function ScrollytellingHero({
       <section
         id="hero"
         ref={sectionRef}
-        className="relative h-[380vh] w-full sm:h-[440vh] lg:h-[500vh]"
+        className="relative h-[440vh] w-full sm:h-[480vh] lg:h-[520vh]"
       >
         {/* Sticky Full-Screen Cinematic Stage (100dvh avoids mobile URL-bar jitter) */}
         <div className="sticky top-0 h-[100dvh] w-full overflow-hidden">
