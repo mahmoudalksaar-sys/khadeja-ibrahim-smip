@@ -184,7 +184,7 @@
 }
 
 /* ==========================================================================
-   LUXURY LIGHT MODE (Eye-comfortable Warm Pearl-Lavender + Antique Gold)
+   LUXURY LIGHT MODE (Eye-comfortable Warm Pearl-Lavender + High Contrast)
    ========================================================================== */
 html[data-theme="light"],
 html[data-theme="light"] body {
@@ -195,29 +195,58 @@ html[data-theme="light"] body {
   color: #1c1036;
 }
 
+/* Clear dark gradient backgrounds on inner cards so dark ink ALWAYS sits on light surfaces */
+html[data-theme="light"] main > section:not(#hero) [class*="to-[#120826"],
+html[data-theme="light"] main > section:not(#hero) [class*="from-[#231147"],
+html[data-theme="light"] main > section:not(#hero) [class*="via-[#231147"] {
+  background-image: linear-gradient(
+    145deg,
+    rgba(255, 253, 248, 0.96) 0%,
+    rgba(243, 238, 252, 0.94) 100%
+  ) !important;
+  border-color: rgba(154, 111, 20, 0.28) !important;
+}
+
 html[data-theme="light"] main > section:not(#hero) .text-white,
 html[data-theme="light"] footer .text-white {
-  color: #1c1036 !important;
+  color: #1a0d33 !important;
 }
 
 html[data-theme="light"] main > section:not(#hero) [class*="text-[#EFE9FA"],
 html[data-theme="light"] main > section:not(#hero) [class*="text-[#D8CEF2"],
 html[data-theme="light"] footer [class*="text-[#D8CEF2"] {
-  color: #3e2e62 !important;
+  color: #2f2052 !important;
 }
 
 html[data-theme="light"] main > section:not(#hero) [class*="text-[#9B8CC4"] {
-  color: #5c4b85 !important;
+  color: #4f3e78 !important;
 }
 
 html[data-theme="light"] main > section:not(#hero) [class*="text-[#F5E09B"],
 html[data-theme="light"] footer [class*="text-[#F5E09B"] {
-  color: #8f6410 !important;
+  color: #875c0b !important;
+}
+
+/* Deepen emerald green for crisp readability on light surfaces */
+html[data-theme="light"] main > section:not(#hero) [class*="text-[#10B981"],
+html[data-theme="light"] main > section:not(#hero) [class*="text-[#34D399"] {
+  color: #047857 !important;
+}
+
+/* Preserve pure white text on colored primary buttons */
+html[data-theme="light"] .btn-register-luxury,
+html[data-theme="light"] .btn-register-luxury * {
+  color: #ffffff !important;
+}
+
+html[data-theme="light"] .btn-gold,
+html[data-theme="light"] .btn-gold * {
+  color: #120826 !important;
 }
 
 html[data-theme="light"] main > section:not(#hero) .text-gold-gradient,
 html[data-theme="light"] footer .text-gold-gradient {
-  background: linear-gradient(135deg, #8a5f0c 0%, #b88418 52%, #6e4a07 100%);
+  background: linear-gradient(135deg, #855a0a 0%, #b58115 52%, #694505 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -231,18 +260,18 @@ html[data-theme="light"] main > section:not(#hero) .text-lavender-gradient {
 }
 
 html[data-theme="light"] main > section:not(#hero) .glass-card {
-  background: rgba(255, 255, 255, 0.86);
-  border: 1px solid rgba(124, 96, 178, 0.16);
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(124, 96, 178, 0.2);
   box-shadow: 0 18px 42px -18px rgba(45, 24, 90, 0.14);
 }
 
 html[data-theme="light"] main > section:not(#hero) .glass-card-gold {
   background: linear-gradient(
     145deg,
-    rgba(255, 253, 246, 0.95) 0%,
-    rgba(250, 244, 228, 0.9) 100%
+    rgba(255, 253, 246, 0.97) 0%,
+    rgba(250, 244, 228, 0.94) 100%
   );
-  border: 1px solid rgba(184, 138, 34, 0.34);
+  border: 1px solid rgba(184, 138, 34, 0.36);
   box-shadow: 0 20px 48px -18px rgba(154, 111, 20, 0.18);
 }
 
@@ -251,30 +280,39 @@ html[data-theme="light"] main > section:not(#hero) [class*="bg-[#0F0621"],
 html[data-theme="light"] main > section:not(#hero) [class*="bg-[#0E0620"],
 html[data-theme="light"] main > section:not(#hero) [class*="bg-[#231147"],
 html[data-theme="light"] main > section:not(#hero) [class*="bg-[#1A0C38"],
+html[data-theme="light"] main > section:not(#hero) [class*="bg-[#1A0D35"],
 html[data-theme="light"] main > section:not(#hero) [class*="bg-[#1B0D38"] {
-  background-color: rgba(244, 240, 252, 0.92) !important;
-  border-color: rgba(124, 96, 178, 0.18) !important;
+  background-color: rgba(242, 237, 252, 0.95) !important;
+  border-color: rgba(124, 96, 178, 0.22) !important;
 }
 
 html[data-theme="light"] main > section:not(#hero) input,
 html[data-theme="light"] main > section:not(#hero) select {
   background-color: #ffffff !important;
-  color: #1c1036 !important;
-  border-color: rgba(124, 96, 178, 0.28) !important;
+  color: #1a0d33 !important;
+  border-color: rgba(124, 96, 178, 0.32) !important;
+}
+
+html[data-theme="light"] main > section:not(#hero) input::placeholder {
+  color: #7b6b9e !important;
 }
 
 html[data-theme="light"] main > section:not(#hero) option {
   background-color: #ffffff !important;
-  color: #1c1036 !important;
+  color: #1a0d33 !important;
 }
 
 html[data-theme="light"] main > section:not(#hero) [class*="border-white/"] {
-  border-color: rgba(124, 96, 178, 0.16) !important;
+  border-color: rgba(124, 96, 178, 0.2) !important;
+}
+
+html[data-theme="light"] main > section:not(#hero) [class*="bg-white/"] {
+  background-color: rgba(124, 96, 178, 0.08) !important;
 }
 
 html[data-theme="light"] footer {
   background-color: #ede7f8 !important;
-  border-color: rgba(124, 96, 178, 0.2) !important;
+  border-color: rgba(124, 96, 178, 0.22) !important;
 }
 
 /* Luxury Instant-Register Emerald-Gold Button */
