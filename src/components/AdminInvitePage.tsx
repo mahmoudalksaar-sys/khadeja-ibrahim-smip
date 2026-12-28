@@ -248,7 +248,7 @@ export function AdminInvitePage() {
                       required
                       value={creatorName}
                       onChange={(e) => setCreatorName(e.target.value)}
-                      placeholder="مثال: سارة الأحمد"
+                      placeholder="اكتب اسم المؤثر"
                       className="w-full rounded-xl border border-[#D4AF37]/25 bg-[#1B0D38]/75 px-4 py-3 text-sm text-white outline-none focus:border-[#D4AF37]"
                     />
                   </div>
