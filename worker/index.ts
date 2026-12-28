@@ -22,6 +22,7 @@ interface ContactPayload {
 }
 
 const WHATSAPP_URL = 'https://wa.me/905010300070';
+const DXN_REGISTER_URL = 'https://eworld.dxn2u.com/r/?c=820183225&l=ar';
 const LOGO_URL = 'https://smip.khadija-ibrahim.com/logo.jpg';
 
 function jsonResponse(body: Record<string, unknown>, status = 200): Response {
@@ -209,9 +210,14 @@ function buildAdminNotificationHtml(data: {
 
 /**
  * Email #2: Luxury Instant Confirmation Card sent automatically to the Creator
+ * Matches the full Royal-Purple & Metallic-Gold VIP Card design
  */
 function buildCreatorAutoConfirmHtml(data: {
   fullName: string;
+  country: string;
+  accountUrl: string;
+  niche: string;
+  followers: string;
   meetTime: string;
   lang: 'ar' | 'en' | 'tr';
 }): string {
@@ -220,6 +226,59 @@ function buildCreatorAutoConfirmHtml(data: {
   const dir = isAr ? 'rtl' : 'ltr';
   const align = isAr ? 'right' : 'left';
   const fontStack = getFontStack(isAr);
+
+  const safeAccountHref = /^https?:\/\//i.test(data.accountUrl)
+    ? data.accountUrl
+    : `https://${data.accountUrl}`;
+
+  const summaryFields: { label: string; value: string; isLtr?: boolean; href?: string }[] = isAr
+    ? [
+        { label: 'الاسم الكامل', value: data.fullName },
+        { label: 'الدولة', value: data.country || '—' },
+        { label: 'رابط الحساب الرئيسي', value: data.accountUrl, isLtr: true, href: safeAccountHref },
+        { label: 'مجال المحتوى', value: data.niche || '—' },
+        { label: 'عدد المتابعين التقريبي', value: data.followers || '—', isLtr: true },
+      ]
+    : isTr
+      ? [
+          { label: 'Ad Soyad', value: data.fullName },
+          { label: 'Ülke', value: data.country || '—' },
+          { label: 'Ana Hesap Linki', value: data.accountUrl, isLtr: true, href: safeAccountHref },
+          { label: 'İçerik Alanı', value: data.niche || '—' },
+          { label: 'Tahmini Takipçi Sayısı', value: data.followers || '—', isLtr: true },
+        ]
+      : [
+          { label: 'Full Name', value: data.fullName },
+          { label: 'Country', value: data.country || '—' },
+          { label: 'Main Social Account', value: data.accountUrl, isLtr: true, href: safeAccountHref },
+          { label: 'Content Niche', value: data.niche || '—' },
+          { label: 'Approximate Followers', value: data.followers || '—', isLtr: true },
+        ];
+
+  const summaryCardsHtml = summaryFields
+    .map((f) => {
+      const valueInner = f.href
+        ? `<a href="${escapeHtml(f.href)}" style="color:#34d399;text-decoration:none;font-weight:700;word-break:break-all;">${escapeHtml(f.value)}</a>`
+        : escapeHtml(f.value);
+      const valueBlock = f.isLtr
+        ? `<span dir="ltr" style="display:inline-block;direction:ltr;unicode-bidi:embed;">${valueInner}</span>`
+        : valueInner;
+
+      return `
+        <tr>
+          <td dir="${dir}" align="${align}" style="padding:0 0 10px 0;direction:${dir};text-align:${align};">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" dir="${dir}" style="width:100%;border-collapse:separate;background-color:#1b0d38;border:1px solid #382266;border-radius:14px;">
+              <tr>
+                <td dir="${dir}" align="${align}" style="padding:12px 18px;font-family:${fontStack};">
+                  <div style="font-size:12px;line-height:1.4;color:#f5e09b;font-weight:700;margin:0 0 4px 0;">${escapeHtml(f.label)}</div>
+                  <div style="font-size:15px;line-height:1.6;color:#f4f0fc;font-weight:600;margin:0;">${valueBlock}</div>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>`;
+    })
+    .join('');
 
   return `<!doctype html>
 <html dir="${dir}" lang="${data.lang}">
@@ -241,19 +300,19 @@ function buildCreatorAutoConfirmHtml(data: {
                   <h1 style="margin:0 0 10px 0;font-size:23px;line-height:1.45;color:#ffffff;font-weight:800;">
                     ${
                       isAr
-                        ? `أهلاً بك ${escapeHtml(data.fullName)} — تم استلام طلبك بنجاح`
+                        ? `أهلاً بك ${escapeHtml(data.fullName)} — تم استلام طلبك بنجاح ✦`
                         : isTr
-                          ? `Hoş Geldiniz ${escapeHtml(data.fullName)} — Talebiniz Alındı`
-                          : `Welcome, ${escapeHtml(data.fullName)} — Request Received`
+                          ? `Hoş Geldiniz ${escapeHtml(data.fullName)} — Talebiniz Alındı ✦`
+                          : `Welcome, ${escapeHtml(data.fullName)} — Request Received ✦`
                     }
                   </h1>
                   <p style="margin:0;font-size:14px;line-height:1.9;color:#e4dcf7;">
                     ${
                       isAr
-                        ? 'شكراً لتواصلك ورغبتك في التعرّف على برنامج دعم المؤثرين من DXN (SMIP). وصلتنا بياناتك بالكامل، وسنرسل لك قريباً رابط وموعد لقائنا التعريفي الخاص عبر Google Meet.'
+                        ? 'شكراً لتواصلك ورغبتك في التعرّف على برنامج دعم المؤثرين من DXN (SMIP) بإشراف المدربة خديجة إبراهيم. وصلتنا بياناتك بالكامل، وسنرسل لك قريباً رابط وموعد لقائنا التعريفي الخاص عبر Google Meet.'
                         : isTr
-                          ? 'DXN Sosyal Medya Fenomen Programına (SMIP) gösterdiğiniz ilgi için teşekkürler. Bilgileriniz ulaştı; en kısa sürede Google Meet bağlantınızı paylaşacağız.'
-                          : 'Thank you for your interest in the DXN Social Media Influencer Program (SMIP). We received your details and will send your private Google Meet invitation link shortly.'
+                          ? 'Eğitmen Khadeja Ibrahim rehberliğindeki DXN Sosyal Medya Fenomen Programına (SMIP) gösterdiğiniz ilgi için teşekkürler. Bilgileriniz ulaştı; en kısa sürede özel Google Meet bağlantınızı paylaşacağız.'
+                          : 'Thank you for your interest in the DXN Social Media Influencer Program (SMIP) with Coach Khadeja Ibrahim. We received your details and will send your private Google Meet invitation link shortly.'
                     }
                   </p>
                 </td>
@@ -265,15 +324,47 @@ function buildCreatorAutoConfirmHtml(data: {
           </td>
         </tr>
         <tr>
-          <td dir="${dir}" align="${align}" style="padding:22px 26px 16px 26px;">
+          <td dir="${dir}" align="${align}" style="padding:20px 26px 8px 26px;">
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" dir="${dir}" style="width:100%;border-collapse:separate;background-color:#231147;border:1px solid #d4af37;border-radius:16px;">
               <tr>
-                <td dir="${dir}" align="${align}" style="padding:16px 20px;font-family:${fontStack};">
-                  <div style="font-size:12px;color:#34d399;font-weight:700;margin:0 0 6px 0;">
-                    ${isAr ? 'الفترة المفضلة التي اخترتها للقاء' : isTr ? 'Seçtiğiniz Görüşme Zamanı' : 'Your Selected Time Preference'}
+                <td dir="${dir}" align="${align}" style="padding:15px 20px;font-family:${fontStack};">
+                  <div style="font-size:12px;color:#34d399;font-weight:700;margin:0 0 5px 0;">
+                    ${isAr ? 'الفترة المفضلة التي اخترتها للقاء Google Meet' : isTr ? 'Seçtiğiniz Google Meet Görüşme Zamanı' : 'Your Selected Google Meet Time Preference'}
                   </div>
                   <div style="font-size:18px;color:#f5e09b;font-weight:800;margin:0;">
-                    ${escapeHtml(data.meetTime)}
+                    ${escapeHtml(data.meetTime || (isAr ? 'سيتم التنسيق معك قريباً' : 'To be confirmed shortly'))}
+                  </div>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+        <tr>
+          <td dir="${dir}" align="${align}" style="padding:10px 26px 8px 26px;">
+            <div style="font-size:13px;color:#d8cef2;font-weight:700;margin:0 0 10px 0;font-family:${fontStack};">
+              ${isAr ? 'ملخص البيانات التي أرسلتها:' : isTr ? 'Gönderdiğiniz Bilgilerin Özeti:' : 'Summary of Your Submitted Details:'}
+            </div>
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" dir="${dir}" style="width:100%;border-collapse:collapse;">
+              ${summaryCardsHtml}
+            </table>
+          </td>
+        </tr>
+        <tr>
+          <td dir="${dir}" align="${align}" style="padding:4px 26px 14px 26px;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" dir="${dir}" style="width:100%;border-collapse:separate;background-color:#190c33;border:1px solid #2e1d52;border-radius:14px;">
+              <tr>
+                <td dir="${dir}" align="${align}" style="padding:14px 18px;font-family:${fontStack};">
+                  <div style="font-size:12px;color:#f5e09b;font-weight:800;margin:0 0 6px 0;">
+                    ${isAr ? 'الخطوة القادمة:' : isTr ? 'Sonraki Adım:' : 'What Happens Next:'}
+                  </div>
+                  <div style="font-size:13px;line-height:1.8;color:#d8cef2;margin:0;">
+                    ${
+                      isAr
+                        ? '١. مراجعة حسابك خلال 24 ساعة • ٢. إرسال رابط وموعد لقاء Google Meet • ٣. شرح كامل التفاصيل وتحديد المسار الأنسب لك.'
+                        : isTr
+                          ? '1. Hesabınız 24 saat içinde incelenir • 2. Google Meet bağlantınız gönderilir • 3. Tüm detaylar paylaşılıp size en uygun yol belirlenir.'
+                          : '1. Account review within 24 hours • 2. Private Google Meet invite sent • 3. Full walkthrough & tailored onboarding path.'
+                    }
                   </div>
                 </td>
               </tr>
@@ -282,15 +373,18 @@ function buildCreatorAutoConfirmHtml(data: {
         </tr>
         <tr>
           <td align="center" style="padding:8px 26px 26px 26px;text-align:center;font-family:${fontStack};">
-            <a href="${WHATSAPP_URL}" style="display:inline-block;padding:13px 26px;border-radius:999px;background-color:#10b981;color:#051d15;font-size:14px;font-weight:800;text-decoration:none;">
-              ${isAr ? 'تواصل سريع عبر واتساب مع المدربة خديجة' : isTr ? 'WhatsApp ile Hızlı İletişim' : 'Quick WhatsApp Chat with Coach Khadeja'}
+            <a href="${WHATSAPP_URL}" style="display:inline-block;padding:13px 24px;margin:4px;border-radius:999px;background-color:#10b981;color:#051d15;font-size:14px;font-weight:800;text-decoration:none;">
+              ${isAr ? 'تواصل سريع عبر واتساب مع المدربة خديجة' : isTr ? 'WhatsApp ile Hızlı İletişim' : 'Quick WhatsApp Chat'}
+            </a>
+            <a href="${DXN_REGISTER_URL}" style="display:inline-block;padding:13px 24px;margin:4px;border-radius:999px;background:linear-gradient(135deg,#f5e09b,#d4af37);color:#120826;font-size:14px;font-weight:800;text-decoration:none;">
+              ${isAr ? 'رابط التسجيل الفوري في DXN ✦' : isTr ? 'DXN Anında Kayıt ✦' : 'Instant DXN Registration ✦'}
             </a>
           </td>
         </tr>
         <tr>
           <td dir="${dir}" align="${align}" style="padding:15px 26px;background-color:#0d051c;border-top:1px solid #2b184d;font-family:${fontStack};">
             <p style="margin:0;font-size:12px;color:#9b8cc4;">
-              ${isAr ? 'مع أطيب التحيات، المدربة خديجة إبراهيم — smip.khadija-ibrahim.com' : 'Warm regards, Coach Khadeja Ibrahim — smip.khadija-ibrahim.com'}
+              ${isAr ? 'مع أطيب التحيات، المدربة خديجة إبراهيم — بوابة DXN SMIP الرسمية (smip.khadija-ibrahim.com)' : 'Warm regards, Coach Khadeja Ibrahim — Official DXN SMIP Portal (smip.khadija-ibrahim.com)'}
             </p>
           </td>
         </tr>
@@ -405,7 +499,20 @@ export default {
               ? 'Görüşme Talebiniz Alındı — Eğitmen Khadeja Ibrahim | DXN SMIP'
               : 'Your Google Meet Request Was Received — Coach Khadeja Ibrahim | DXN SMIP';
 
-        const confirmHtml = buildCreatorAutoConfirmHtml({ fullName, meetTime, lang });
+        const confirmHtml = buildCreatorAutoConfirmHtml({
+          fullName,
+          country,
+          accountUrl,
+          niche,
+          followers,
+          meetTime,
+          lang,
+        });
+
+        const confirmText =
+          lang === 'ar'
+            ? `أهلاً بك ${fullName}، تم استلام طلب لقائك التعريفي عبر Google Meet بنجاح من بوابة المدربة خديجة إبراهيم (DXN SMIP).\nالفترة المفضلة: ${meetTime}\nالحساب: ${accountUrl}\nالتواصل عبر واتساب: ${WHATSAPP_URL}`
+            : `Welcome ${fullName}, your Google Meet briefing request for DXN SMIP with Coach Khadeja Ibrahim has been received.\nPreferred Time: ${meetTime}\nAccount: ${accountUrl}\nWhatsApp: ${WHATSAPP_URL}`;
 
         await fetch('https://api.resend.com/emails', {
           method: 'POST',
@@ -419,6 +526,7 @@ export default {
             reply_to: recipientEmail,
             subject: confirmSubject,
             html: confirmHtml,
+            text: confirmText,
           }),
         }).catch(() => {});
       }
