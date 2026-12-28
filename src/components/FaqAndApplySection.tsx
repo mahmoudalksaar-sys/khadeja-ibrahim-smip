@@ -23,6 +23,7 @@ export function FaqAndApplySection() {
   const { t, lang, isRtl } = useApp();
   const [openIdx, setOpenIdx] = useState<number | null>(0);
   const [fullName, setFullName] = useState('');
+  const [applicantEmail, setApplicantEmail] = useState('');
   const [country, setCountry] = useState<string>(t.apply.countries[0]);
   const [accountUrl, setAccountUrl] = useState('');
   const [niche, setNiche] = useState<string>(t.apply.niches[0]);
@@ -114,31 +115,32 @@ export function FaqAndApplySection() {
       return;
     }
 
-    // Send directly in-site via FormSubmit AJAX endpoint to ki@khadija-ibrahim.com
+    // Send luxury HTML email cards via our Cloudflare Worker Resend API (/api/contact)
     setSending(true);
     try {
-      const res = await fetch(`https://formsubmit.co/ajax/${BRAND_CONFIG.email}`, {
+      const res = await fetch('/api/contact', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           Accept: 'application/json',
         },
         body: JSON.stringify({
-          _subject: `طلب لقاء Google Meet — ${fullName.trim()} (DXN SMIP)`,
-          _template: 'table',
-          'الاسم الكامل / Full Name': fullName.trim(),
-          'الدولة / Country': country,
-          'رابط الحساب / Account URL': accountUrl.trim(),
-          'مجال المحتوى / Niche': niche,
-          'عدد المتابعين / Followers': followersTier,
-          'الفترة المفضلة للقاء Google Meet': meetTime,
-          'اللغة / Language': lang.toUpperCase(),
+          fullName: fullName.trim(),
+          applicantEmail: applicantEmail.trim(),
+          country,
+          accountUrl: accountUrl.trim(),
+          niche,
+          followers: followersTier,
+          meetTime,
+          lang,
         }),
       });
 
-      if (res.ok) {
+      const data = (await res.json().catch(() => ({}))) as { ok?: boolean };
+      if (res.ok && data.ok) {
         setStatusMessage({ type: 'success', text: t.apply.emailSentMsg });
         setFullName('');
+        setApplicantEmail('');
         setAccountUrl('');
       } else {
         setStatusMessage({ type: 'error', text: t.apply.emailErrorMsg });
@@ -400,6 +402,24 @@ export function FaqAndApplySection() {
                       </select>
                     </div>
                   </div>
+
+                  {sendChannel === 'email' && (
+                    <div>
+                      <label htmlFor="applicantEmail" className="mb-1.5 block text-xs font-bold text-[#EFE9FA]">
+                        {t.apply.emailLabel}
+                      </label>
+                      <input
+                        id="applicantEmail"
+                        type="email"
+                        required
+                        dir="ltr"
+                        value={applicantEmail}
+                        onChange={(e) => setApplicantEmail(e.target.value)}
+                        placeholder={t.apply.emailPlaceholder}
+                        className="w-full rounded-xl border border-[#D8CEF2]/20 bg-[#120826]/85 px-4 py-3 text-left text-sm text-white placeholder-[#9B8CC4]/60 outline-none transition-all focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/25"
+                      />
+                    </div>
+                  )}
 
                   <div>
                     <label htmlFor="accountUrl" className="mb-1.5 block text-xs font-bold text-[#EFE9FA]">
