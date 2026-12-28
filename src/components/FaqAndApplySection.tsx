@@ -28,7 +28,9 @@ export function FaqAndApplySection() {
   const [niche, setNiche] = useState<string>(t.apply.niches[0]);
   const [followersTier, setFollowersTier] = useState<string>(t.apply.tiers[1]);
   const [meetTime, setMeetTime] = useState<string>(t.apply.meetTimes[2]);
-  const [submitted, setSubmitted] = useState(false);
+  const [sendChannel, setSendChannel] = useState<'email' | 'whatsapp'>('email');
+  const [sending, setSending] = useState(false);
+  const [statusMessage, setStatusMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -37,66 +39,6 @@ export function FaqAndApplySection() {
     setFollowersTier(t.apply.tiers[1]);
     setMeetTime(t.apply.meetTimes[2]);
   }, [lang, t.apply.countries, t.apply.niches, t.apply.tiers, t.apply.meetTimes]);
-
-  const handleGoogleMeetEmail = () => {
-    const subject =
-      lang === 'en'
-        ? 'Google Meet Request — DXN SMIP Program'
-        : lang === 'tr'
-          ? 'Google Meet Görüşme Talebi — DXN SMIP Programı'
-          : 'طلب حجز لقاء تعريفي عبر Google Meet — برنامج DXN SMIP';
-
-    const bodyLines =
-      lang === 'en'
-        ? [
-            'Hello Coach Khadeja Ibrahim,',
-            '',
-            'I would like to schedule a Google Meet introductory session to learn more about the DXN SMIP program.',
-            '',
-            `• Full Name: ${fullName.trim() || '(Please enter your name)'}`,
-            `• Country: ${country}`,
-            `• Main Account: ${accountUrl.trim() || '(Please enter your account link)'}`,
-            `• Content Niche: ${niche}`,
-            `• Approx. Followers: ${followersTier}`,
-            `• Preferred Time Slot: ${meetTime}`,
-            '',
-            'Looking forward to your reply with the Google Meet link.',
-          ]
-        : lang === 'tr'
-          ? [
-              'Merhaba Eğitmen Khadeja Ibrahim,',
-              '',
-              'DXN SMIP programı hakkında bilgi almak için Google Meet üzerinden tanıtım görüşmesi talep ediyorum.',
-              '',
-              `• Ad Soyad: ${fullName.trim() || '(Adınız Soyadınız)'}`,
-              `• Ülke: ${country}`,
-              `• Ana Hesap Linki: ${accountUrl.trim() || '(Hesap linkiniz)'}`,
-              `• İçerik Alanı: ${niche}`,
-              `• Takipçi Sayısı: ${followersTier}`,
-              `• Tercih Edilen Zaman: ${meetTime}`,
-              '',
-              'Google Meet bağlantısı için dönüşünüzü bekliyorum.',
-            ]
-          : [
-              'السلام عليكم أستاذة خديجة إبراهيم،',
-              '',
-              'أرغب بحجز لقاء تعريفي عبر Google Meet للتعرّف على تفاصيل برنامج دعم المؤثرين من DXN (SMIP).',
-              '',
-              `• الاسم الكامل: ${fullName.trim() || '(اكتب اسمك هنا)'}`,
-              `• الدولة: ${country}`,
-              `• رابط الحساب الرئيسي: ${accountUrl.trim() || '(ضع رابط حسابك هنا)'}`,
-              `• مجال المحتوى: ${niche}`,
-              `• عدد المتابعين التقريبي: ${followersTier}`,
-              `• الفترة المفضلة للقاء: ${meetTime}`,
-              '',
-              'أتطلع لردّك الكريم برابط وموعد لقاء Google Meet.',
-            ];
-
-    const mailtoUrl = `mailto:${BRAND_CONFIG.email}?subject=${encodeURIComponent(
-      subject
-    )}&body=${encodeURIComponent(bodyLines.join('\n'))}`;
-    window.location.href = mailtoUrl;
-  };
 
   const handleShare = async () => {
     const shareData = {
@@ -123,46 +65,89 @@ export function FaqAndApplySection() {
     }
   };
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    const message =
-      lang === 'en'
-        ? [
-            'Hello Coach Khadeja Ibrahim,',
-            'I would like to apply for the DXN Social Media Influencer Program (SMIP):',
-            '',
-            `• Full Name: ${fullName.trim()}`,
-            `• Country: ${country}`,
-            `• Main Account: ${accountUrl.trim()}`,
-            `• Content Niche: ${niche}`,
-            `• Approx. Followers: ${followersTier}`,
-          ].join('\n')
-        : lang === 'tr'
-          ? [
-              'Merhaba Eğitmen Khadeja Ibrahim,',
-              'DXN Sosyal Medya Fenomen Programına (SMIP) başvurmak istiyorum:',
-              '',
-              `• Ad Soyad: ${fullName.trim()}`,
-              `• Ülke: ${country}`,
-              `• Ana Hesap Linki: ${accountUrl.trim()}`,
-              `• İçerik Alanı: ${niche}`,
-              `• Takipçi Sayısı: ${followersTier}`,
-            ].join('\n')
-          : [
-              'السلام عليكم أستاذة خديجة إبراهيم،',
-              'أرغب بالتقديم للانضمام إلى برنامج دعم المؤثرين من DXN (SMIP):',
-              '',
-              `• الاسم الكامل: ${fullName.trim()}`,
-              `• الدولة: ${country}`,
-              `• رابط الحساب الرئيسي: ${accountUrl.trim()}`,
-              `• مجال المحتوى: ${niche}`,
-              `• عدد المتابعين التقريبي: ${followersTier}`,
-              '',
-              'أتطلع لتوجيهك الكريم لبدء الرحلة.',
-            ].join('\n');
+    setStatusMessage(null);
 
-    setSubmitted(true);
-    window.open(buildWhatsAppUrl(message), '_blank', 'noopener,noreferrer');
+    if (sendChannel === 'whatsapp') {
+      const message =
+        lang === 'en'
+          ? [
+              'Hello Coach Khadeja Ibrahim,',
+              'I would like to book a Google Meet session / apply for DXN SMIP:',
+              '',
+              `• Full Name: ${fullName.trim()}`,
+              `• Country: ${country}`,
+              `• Main Account: ${accountUrl.trim()}`,
+              `• Content Niche: ${niche}`,
+              `• Approx. Followers: ${followersTier}`,
+              `• Preferred Google Meet Time: ${meetTime}`,
+            ].join('\n')
+          : lang === 'tr'
+            ? [
+                'Merhaba Eğitmen Khadeja Ibrahim,',
+                'DXN SMIP için Google Meet görüşmesi talep ediyorum:',
+                '',
+                `• Ad Soyad: ${fullName.trim()}`,
+                `• Ülke: ${country}`,
+                `• Ana Hesap Linki: ${accountUrl.trim()}`,
+                `• İçerik Alanı: ${niche}`,
+                `• Takipçi Sayısı: ${followersTier}`,
+                `• Tercih Edilen Google Meet Saati: ${meetTime}`,
+              ].join('\n')
+            : [
+                'السلام عليكم أستاذة خديجة إبراهيم،',
+                'أرغب بحجز لقاء تعريفي عبر Google Meet والتقديم لبرنامج دعم المؤثرين من DXN (SMIP):',
+                '',
+                `• الاسم الكامل: ${fullName.trim()}`,
+                `• الدولة: ${country}`,
+                `• رابط الحساب الرئيسي: ${accountUrl.trim()}`,
+                `• مجال المحتوى: ${niche}`,
+                `• عدد المتابعين التقريبي: ${followersTier}`,
+                `• الفترة المفضلة للقاء Google Meet: ${meetTime}`,
+                '',
+                'أتطلع لتوجيهك الكريم لبدء الرحلة.',
+              ].join('\n');
+
+      setStatusMessage({ type: 'success', text: t.apply.submittedMsg });
+      window.open(buildWhatsAppUrl(message), '_blank', 'noopener,noreferrer');
+      return;
+    }
+
+    // Send directly in-site via FormSubmit AJAX endpoint to ki@khadija-ibrahim.com
+    setSending(true);
+    try {
+      const res = await fetch(`https://formsubmit.co/ajax/${BRAND_CONFIG.email}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          _subject: `طلب لقاء Google Meet — ${fullName.trim()} (DXN SMIP)`,
+          _template: 'table',
+          'الاسم الكامل / Full Name': fullName.trim(),
+          'الدولة / Country': country,
+          'رابط الحساب / Account URL': accountUrl.trim(),
+          'مجال المحتوى / Niche': niche,
+          'عدد المتابعين / Followers': followersTier,
+          'الفترة المفضلة للقاء Google Meet': meetTime,
+          'اللغة / Language': lang.toUpperCase(),
+        }),
+      });
+
+      if (res.ok) {
+        setStatusMessage({ type: 'success', text: t.apply.emailSentMsg });
+        setFullName('');
+        setAccountUrl('');
+      } else {
+        setStatusMessage({ type: 'error', text: t.apply.emailErrorMsg });
+      }
+    } catch {
+      setStatusMessage({ type: 'error', text: t.apply.emailErrorMsg });
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -360,195 +345,203 @@ export function FaqAndApplySection() {
               </div>
             </motion.div>
 
-            {/* Smart WhatsApp Application Form */}
+            {/* Unified Google Meet & Application Card (Email OR WhatsApp choice + Single Submit Button) */}
             <motion.div
               initial={{ opacity: 0, y: 24 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.25 }}
               transition={{ duration: 0.6, delay: 0.1 }}
-              className="glass-card rounded-3xl p-6 sm:p-9 lg:col-span-7"
+              className="glass-card-gold flex flex-col justify-between rounded-3xl p-6 sm:p-9 lg:col-span-7"
             >
-              <h2 className="font-display text-2xl font-black text-white sm:text-3xl">
-                {t.apply.formTitleStart}
-                <span className="text-gold-gradient">{t.apply.formTitleGold}</span>
-              </h2>
-              <p className="mt-2 text-sm text-[#D8CEF2]/80">{t.apply.formSub}</p>
+              <div>
+                <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#10B981]/35 bg-[#10B981]/12 px-3.5 py-1 text-xs font-extrabold text-[#10B981]">
+                  <Video className="h-3.5 w-3.5" />
+                  <span>{t.apply.meetBadge}</span>
+                </div>
 
-              <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <h2 className="font-display text-2xl font-black text-white sm:text-3xl">
+                  {t.apply.formTitleStart}
+                  <span className="text-gold-gradient">{t.apply.formTitleGold}</span>
+                </h2>
+                <p className="mt-2 text-sm text-[#D8CEF2]/80">{t.apply.formSub}</p>
+
+                <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div>
+                      <label htmlFor="fullName" className="mb-1.5 block text-xs font-bold text-[#EFE9FA]">
+                        {t.apply.nameLabel}
+                      </label>
+                      <input
+                        id="fullName"
+                        type="text"
+                        required
+                        value={fullName}
+                        onChange={(e) => setFullName(e.target.value)}
+                        placeholder={t.apply.namePlaceholder}
+                        className="w-full rounded-xl border border-[#D8CEF2]/20 bg-[#120826]/85 px-4 py-3 text-sm text-white placeholder-[#9B8CC4]/60 outline-none transition-all focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/25"
+                      />
+                    </div>
+
+                    <div>
+                      <label htmlFor="country" className="mb-1.5 block text-xs font-bold text-[#EFE9FA]">
+                        {t.apply.countryLabel}
+                      </label>
+                      <select
+                        id="country"
+                        value={country}
+                        onChange={(e) => setCountry(e.target.value)}
+                        className="w-full rounded-xl border border-[#D8CEF2]/20 bg-[#120826]/95 px-4 py-3 text-sm text-white outline-none transition-all focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/25"
+                      >
+                        {t.apply.countries.map((c) => (
+                          <option key={c} value={c} className="bg-[#120826]">
+                            {c}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+
                   <div>
-                    <label htmlFor="fullName" className="mb-1.5 block text-xs font-bold text-[#EFE9FA]">
-                      {t.apply.nameLabel}
+                    <label htmlFor="accountUrl" className="mb-1.5 block text-xs font-bold text-[#EFE9FA]">
+                      {t.apply.accountLabel}
                     </label>
                     <input
-                      id="fullName"
+                      id="accountUrl"
                       type="text"
                       required
-                      value={fullName}
-                      onChange={(e) => setFullName(e.target.value)}
-                      placeholder={t.apply.namePlaceholder}
-                      className="w-full rounded-xl border border-[#D8CEF2]/20 bg-[#120826]/85 px-4 py-3 text-sm text-white placeholder-[#9B8CC4]/60 outline-none transition-all focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/25"
+                      dir="ltr"
+                      value={accountUrl}
+                      onChange={(e) => setAccountUrl(e.target.value)}
+                      placeholder="https://instagram.com/yourhandle"
+                      className="w-full rounded-xl border border-[#D8CEF2]/20 bg-[#120826]/85 px-4 py-3 text-left text-sm text-white placeholder-[#9B8CC4]/60 outline-none transition-all focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/25"
                     />
                   </div>
 
-                  <div>
-                    <label htmlFor="country" className="mb-1.5 block text-xs font-bold text-[#EFE9FA]">
-                      {t.apply.countryLabel}
-                    </label>
-                    <select
-                      id="country"
-                      value={country}
-                      onChange={(e) => setCountry(e.target.value)}
-                      className="w-full rounded-xl border border-[#D8CEF2]/20 bg-[#120826]/95 px-4 py-3 text-sm text-white outline-none transition-all focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/25"
-                    >
-                      {t.apply.countries.map((c) => (
-                        <option key={c} value={c} className="bg-[#120826]">
-                          {c}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-
-                <div>
-                  <label htmlFor="accountUrl" className="mb-1.5 block text-xs font-bold text-[#EFE9FA]">
-                    {t.apply.accountLabel}
-                  </label>
-                  <input
-                    id="accountUrl"
-                    type="text"
-                    required
-                    dir="ltr"
-                    value={accountUrl}
-                    onChange={(e) => setAccountUrl(e.target.value)}
-                    placeholder="https://instagram.com/yourhandle"
-                    className="w-full rounded-xl border border-[#D8CEF2]/20 bg-[#120826]/85 px-4 py-3 text-left text-sm text-white placeholder-[#9B8CC4]/60 outline-none transition-all focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/25"
-                  />
-                </div>
-
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <div>
-                    <label htmlFor="niche" className="mb-1.5 block text-xs font-bold text-[#EFE9FA]">
-                      {t.apply.nicheLabel}
-                    </label>
-                    <select
-                      id="niche"
-                      value={niche}
-                      onChange={(e) => setNiche(e.target.value)}
-                      className="w-full rounded-xl border border-[#D8CEF2]/20 bg-[#120826]/95 px-4 py-3 text-sm text-white outline-none transition-all focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/25"
-                    >
-                      {t.apply.niches.map((n) => (
-                        <option key={n} value={n} className="bg-[#120826]">
-                          {n}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div>
-                    <label htmlFor="followersTier" className="mb-1.5 block text-xs font-bold text-[#EFE9FA]">
-                      {t.apply.followersLabel}
-                    </label>
-                    <select
-                      id="followersTier"
-                      value={followersTier}
-                      onChange={(e) => setFollowersTier(e.target.value)}
-                      className="w-full rounded-xl border border-[#D8CEF2]/20 bg-[#120826]/95 px-4 py-3 text-sm text-white outline-none transition-all focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/25"
-                    >
-                      {t.apply.tiers.map((tier) => (
-                        <option key={tier} value={tier} className="bg-[#120826]">
-                          {tier}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-
-                <p className="text-[11px] leading-relaxed text-[#D8CEF2]/70">
-                  {t.apply.legalNote}
-                </p>
-
-                <button
-                  type="submit"
-                  className="btn-gold mt-2 flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-2xl px-6 py-4 text-base font-extrabold"
-                >
-                  <Send className="h-5 w-5" />
-                  <span>{t.apply.submitBtn}</span>
-                </button>
-
-                {submitted && (
-                  <p className="rounded-xl border border-[#10B981]/35 bg-[#10B981]/12 px-4 py-3 text-center text-xs font-bold text-[#10B981]">
-                    {t.apply.submittedMsg}
-                  </p>
-                )}
-              </form>
-
-              {/* Luxury Google Meet Email Booking Card */}
-              <div className="glass-card-gold shimmer-gold mt-7 rounded-2xl p-5 sm:p-6">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#10B981]/25 to-[#D4AF37]/20 text-[#F5E09B] ring-1 ring-[#D4AF37]/45">
-                      <Video className="h-5 w-5" />
-                    </div>
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
-                      <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold text-[#10B981]">
-                        {t.apply.meetBadge}
-                      </span>
-                      <h3 className="font-display text-lg font-black text-white sm:text-xl">
-                        {t.apply.meetTitle}
-                      </h3>
+                      <label htmlFor="niche" className="mb-1.5 block text-xs font-bold text-[#EFE9FA]">
+                        {t.apply.nicheLabel}
+                      </label>
+                      <select
+                        id="niche"
+                        value={niche}
+                        onChange={(e) => setNiche(e.target.value)}
+                        className="w-full rounded-xl border border-[#D8CEF2]/20 bg-[#120826]/95 px-4 py-3 text-sm text-white outline-none transition-all focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/25"
+                      >
+                        {t.apply.niches.map((n) => (
+                          <option key={n} value={n} className="bg-[#120826]">
+                            {n}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div>
+                      <label htmlFor="followersTier" className="mb-1.5 block text-xs font-bold text-[#EFE9FA]">
+                        {t.apply.followersLabel}
+                      </label>
+                      <select
+                        id="followersTier"
+                        value={followersTier}
+                        onChange={(e) => setFollowersTier(e.target.value)}
+                        className="w-full rounded-xl border border-[#D8CEF2]/20 bg-[#120826]/95 px-4 py-3 text-sm text-white outline-none transition-all focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/25"
+                      >
+                        {t.apply.tiers.map((tier) => (
+                          <option key={tier} value={tier} className="bg-[#120826]">
+                            {tier}
+                          </option>
+                        ))}
+                      </select>
                     </div>
                   </div>
-                  <span
-                    dir="ltr"
-                    className="rounded-full border border-[#D4AF37]/30 bg-[#120826]/75 px-3 py-1 text-[11px] font-bold text-[#F5E09B]"
+
+                  {/* Preferred Google Meet Time Slot */}
+                  <div>
+                    <div className="mb-2 flex items-center gap-1.5 text-xs font-bold text-[#EFE9FA]">
+                      <Clock className="h-3.5 w-3.5 text-[#F5E09B]" />
+                      <span>{t.apply.meetTimeLabel}</span>
+                    </div>
+                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                      {t.apply.meetTimes.map((slot) => {
+                        const active = meetTime === slot;
+                        return (
+                          <button
+                            key={slot}
+                            type="button"
+                            onClick={() => setMeetTime(slot)}
+                            className={`cursor-pointer rounded-xl border px-3 py-2.5 text-xs font-bold transition-all ${
+                              active
+                                ? 'border-[#F5E09B] bg-[#D4AF37]/25 text-[#F5E09B] shadow-[0_0_14px_rgba(212,175,55,0.28)]'
+                                : 'border-white/12 bg-[#120826]/70 text-[#D8CEF2]/80 hover:border-[#D4AF37]/40'
+                            }`}
+                          >
+                            {slot}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Delivery Channel Selector: Email (In-Site) OR WhatsApp */}
+                  <div>
+                    <div className="mb-2 text-xs font-bold text-[#EFE9FA]">
+                      {t.apply.sendMethodLabel}
+                    </div>
+                    <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                      <button
+                        type="button"
+                        onClick={() => setSendChannel('email')}
+                        className={`flex cursor-pointer items-center justify-center gap-2 rounded-2xl border px-4 py-3 text-xs font-extrabold transition-all sm:text-sm ${
+                          sendChannel === 'email'
+                            ? 'border-[#F5E09B] bg-[#D4AF37]/25 text-[#F5E09B] shadow-[0_0_18px_rgba(212,175,55,0.28)]'
+                            : 'border-white/12 bg-[#120826]/70 text-[#D8CEF2]/80 hover:border-[#D4AF37]/40'
+                        }`}
+                      >
+                        <Mail className="h-4 w-4" />
+                        <span>{t.apply.sendViaEmail}</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => setSendChannel('whatsapp')}
+                        className={`flex cursor-pointer items-center justify-center gap-2 rounded-2xl border px-4 py-3 text-xs font-extrabold transition-all sm:text-sm ${
+                          sendChannel === 'whatsapp'
+                            ? 'border-[#10B981] bg-[#10B981]/20 text-[#10B981] shadow-[0_0_18px_rgba(16,185,129,0.28)]'
+                            : 'border-white/12 bg-[#120826]/70 text-[#D8CEF2]/80 hover:border-[#10B981]/40'
+                        }`}
+                      >
+                        <MessageCircle className="h-4 w-4" />
+                        <span>{t.apply.sendViaWhatsapp}</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <p className="text-[11px] leading-relaxed text-[#D8CEF2]/70">
+                    {t.apply.legalNote}
+                  </p>
+
+                  {/* Single Unified Submit Button */}
+                  <button
+                    type="submit"
+                    disabled={sending}
+                    className="btn-gold mt-2 flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-2xl px-6 py-4 text-base font-extrabold disabled:opacity-60"
                   >
-                    {BRAND_CONFIG.email}
-                  </span>
-                </div>
+                    <Send className="h-5 w-5" />
+                    <span>{sending ? t.apply.sendingBtn : t.apply.submitBtn}</span>
+                  </button>
 
-                <p className="mt-3 text-xs leading-relaxed text-[#EFE9FA]/85 sm:text-sm">
-                  {t.apply.meetDesc}
-                </p>
-
-                {/* Preferred Time Slot Pills */}
-                <div className="mt-4">
-                  <div className="mb-2 flex items-center gap-1.5 text-xs font-bold text-[#D8CEF2]">
-                    <Clock className="h-3.5 w-3.5 text-[#F5E09B]" />
-                    <span>{t.apply.meetTimeLabel}</span>
-                  </div>
-                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-                    {t.apply.meetTimes.map((slot) => {
-                      const active = meetTime === slot;
-                      return (
-                        <button
-                          key={slot}
-                          type="button"
-                          onClick={() => setMeetTime(slot)}
-                          className={`cursor-pointer rounded-xl border px-3 py-2 text-xs font-bold transition-all ${
-                            active
-                              ? 'border-[#F5E09B] bg-[#D4AF37]/25 text-[#F5E09B] shadow-[0_0_14px_rgba(212,175,55,0.28)]'
-                              : 'border-white/12 bg-[#120826]/70 text-[#D8CEF2]/80 hover:border-[#D4AF37]/40'
-                          }`}
-                        >
-                          {slot}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={handleGoogleMeetEmail}
-                  className="btn-register-luxury mt-4 flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-2xl px-5 py-3.5 text-sm font-extrabold sm:text-base"
-                >
-                  <Mail className="h-5 w-5" />
-                  <span>{t.apply.meetBtn}</span>
-                </button>
-                <p className="mt-2 text-center text-[11px] text-[#D8CEF2]/70">
-                  {t.apply.meetNote}
-                </p>
+                  {statusMessage && (
+                    <p
+                      className={`rounded-xl border px-4 py-3 text-center text-xs font-bold ${
+                        statusMessage.type === 'success'
+                          ? 'border-[#10B981]/35 bg-[#10B981]/12 text-[#10B981]'
+                          : 'border-rose-400/35 bg-rose-500/12 text-rose-400'
+                      }`}
+                    >
+                      {statusMessage.text}
+                    </p>
+                  )}
+                </form>
               </div>
             </motion.div>
           </div>
