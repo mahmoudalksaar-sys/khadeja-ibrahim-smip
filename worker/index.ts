@@ -7,6 +7,31 @@ interface Env {
   RECIPIENT_EMAIL?: string;
   RESEND_API_KEY?: string;
   RESEND_FROM_EMAIL?: string;
+  ADMIN_INVITE_PASSCODE?: string;
+}
+
+interface InvitePayload {
+  passcode?: string;
+  creatorName?: string;
+  creatorEmail?: string;
+  meetUrl?: string;
+  meetDate?: string;
+  meetTime?: string;
+  timezone?: string;
+  personalNote?: string;
+  lang?: 'ar' | 'en' | 'tr';
+}
+
+function timingSafeEqual(a: string, b: string): boolean {
+  const enc = new TextEncoder();
+  const ab = enc.encode(a);
+  const bb = enc.encode(b);
+  if (ab.length !== bb.length) return false;
+  let diff = 0;
+  for (let i = 0; i < ab.length; i++) {
+    diff |= ab[i] ^ bb[i];
+  }
+  return diff === 0;
 }
 
 interface ContactPayload {
@@ -188,10 +213,8 @@ function buildAdminNotificationHtml(data: {
         </tr>
         <tr>
           <td align="center" style="padding:10px 26px 26px 26px;text-align:center;font-family:${fontStack};">
-            <a href="mailto:${escapeHtml(data.applicantEmail)}?subject=${encodeURIComponent(
-              isAr ? 'رابط وموعد لقائنا التعريفي عبر Google Meet — المدربة خديجة إبراهيم' : 'Your Google Meet Briefing Link — Coach Khadeja Ibrahim'
-            )}" style="display:inline-block;padding:14px 28px;border-radius:999px;background:linear-gradient(135deg,#f5e09b,#d4af37);color:#120826;font-size:15px;font-weight:800;text-decoration:none;">
-              ${isAr ? 'الرد على المؤثر وإرسال رابط Google Meet ✦' : isTr ? 'İçerik Üreticisine Yanıt Ver ✦' : 'Reply & Send Google Meet Link ✦'}
+            <a href="https://smip.khadija-ibrahim.com/invite?name=${encodeURIComponent(data.fullName)}&email=${encodeURIComponent(data.applicantEmail)}&time=${encodeURIComponent(data.meetTime)}&lang=${encodeURIComponent(data.lang)}" style="display:inline-block;padding:14px 28px;border-radius:999px;background:linear-gradient(135deg,#f5e09b,#d4af37);color:#120826;font-size:15px;font-weight:800;text-decoration:none;">
+              ${isAr ? 'إرسال بطاقة دعوة Google Meet الفخمة للمؤثر ✦' : isTr ? 'VIP Google Meet Daveti Gönder ✦' : 'Send VIP Google Meet Invitation Card ✦'}
             </a>
           </td>
         </tr>
@@ -394,6 +417,162 @@ function buildCreatorAutoConfirmHtml(data: {
 </html>`;
 }
 
+/**
+ * Email #3: Luxury VIP Google Meet Invitation Card sent by Coach Khadeja Ibrahim via /invite
+ */
+function buildVipMeetInviteHtml(data: {
+  creatorName: string;
+  meetUrl: string;
+  meetDate: string;
+  meetTime: string;
+  timezone: string;
+  personalNote: string;
+  lang: 'ar' | 'en' | 'tr';
+}): string {
+  const isAr = data.lang === 'ar';
+  const isTr = data.lang === 'tr';
+  const dir = isAr ? 'rtl' : 'ltr';
+  const align = isAr ? 'right' : 'left';
+  const fontStack = getFontStack(isAr);
+
+  const safeMeetHref = /^https?:\/\//i.test(data.meetUrl)
+    ? data.meetUrl
+    : `https://${data.meetUrl}`;
+
+  const noteBlockHtml = data.personalNote
+    ? `
+        <tr>
+          <td dir="${dir}" align="${align}" style="padding:0 26px 16px 26px;direction:${dir};text-align:${align};font-family:${fontStack};">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" dir="${dir}" style="width:100%;border-collapse:separate;background-color:#1b0d38;border-${isAr ? 'right' : 'left'}:3px solid #d4af37;border-radius:12px;">
+              <tr>
+                <td dir="${dir}" align="${align}" style="padding:14px 18px;font-family:${fontStack};">
+                  <div style="font-size:12px;color:#f5e09b;font-weight:700;margin:0 0 6px 0;">
+                    ${isAr ? 'رسالة شخصية من المدربة خديجة إبراهيم' : isTr ? 'Eğitmen Khadeja Ibrahim’den Kişisel Not' : 'Personal Note from Coach Khadeja Ibrahim'}
+                  </div>
+                  <div style="font-size:15px;line-height:1.85;color:#f4f0fc;white-space:pre-line;margin:0;">
+                    ${escapeHtml(data.personalNote)}
+                  </div>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>`
+    : '';
+
+  return `<!doctype html>
+<html dir="${dir}" lang="${data.lang}">
+  <head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /></head>
+  <body dir="${dir}" style="margin:0;padding:0;background-color:#0b0418;font-family:${fontStack};direction:${dir};text-align:${align};">
+    <div dir="${dir}" style="width:100%;background-color:#0b0418;padding:28px 14px;box-sizing:border-box;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" dir="${dir}" align="center" style="max-width:600px;width:100%;margin:0 auto;border-collapse:separate;background-color:#120826;border:1px solid #594420;border-radius:22px;overflow:hidden;">
+        <tr>
+          <td style="height:5px;background:linear-gradient(90deg,#10b981,#d4af37,#f5e09b,#d4af37,#10b981);font-size:0;line-height:0;">&nbsp;</td>
+        </tr>
+        <tr>
+          <td dir="${dir}" align="${align}" style="padding:28px 26px 22px 26px;background-color:#1c0d3a;border-bottom:1px solid #331e5c;font-family:${fontStack};">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" dir="${dir}">
+              <tr>
+                <td style="vertical-align:middle;">
+                  <div style="display:inline-block;padding:6px 16px;border-radius:999px;background-color:#281450;border:1px solid #d4af37;color:#f5e09b;font-size:12px;font-weight:700;margin:0 0 14px 0;">
+                    ${isAr ? '✦ دعوة لقاء خاص — Google Meet' : isTr ? '✦ ÖZEL VIP DAVET — GOOGLE MEET' : '✦ PRIVATE VIP INVITATION — GOOGLE MEET'}
+                  </div>
+                  <h1 style="margin:0 0 10px 0;font-size:24px;line-height:1.45;color:#ffffff;font-weight:800;">
+                    ${isAr ? `أهلاً بك ${escapeHtml(data.creatorName)}` : isTr ? `Hoş Geldiniz ${escapeHtml(data.creatorName)}` : `Welcome, ${escapeHtml(data.creatorName)}`}
+                  </h1>
+                  <p style="margin:0;font-size:14px;line-height:1.9;color:#e4dcf7;">
+                    ${
+                      isAr
+                        ? 'يسعدني تأكيد موعد لقائنا التعريفي الخاص عبر Google Meet لشرح كامل تفاصيل برنامج دعم المؤثرين من DXN (SMIP) والإجابة عن كافة استفساراتك بكل شفافية.'
+                        : isTr
+                          ? 'DXN Sosyal Medya Fenomen Programının (SMIP) tüm detaylarını paylaşacağımız ve sorularınızı yanıtlayacağımız özel Google Meet görüşmemizi onaylamaktan mutluluk duyuyorum.'
+                          : 'I am pleased to confirm our private 1-on-1 Google Meet briefing to walk through every detail of the DXN Social Media Influencer Program (SMIP) and answer all your questions.'
+                    }
+                  </p>
+                </td>
+                <td width="72" align="center" style="vertical-align:top;padding:0 0 0 10px;">
+                  <img src="${LOGO_URL}" alt="Khadeja Ibrahim" width="64" height="64" style="display:block;border-radius:999px;border:2px solid #d4af37;object-fit:cover;" />
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+        <tr>
+          <td dir="${dir}" align="${align}" style="padding:22px 26px 18px 26px;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" dir="${dir}" style="width:100%;border-collapse:separate;background-color:#231147;border:1px solid #d4af37;border-radius:18px;">
+              <tr>
+                <td dir="${dir}" align="${align}" style="padding:20px 22px;font-family:${fontStack};">
+                  <div style="font-size:12px;color:#34d399;font-weight:700;margin:0 0 8px 0;">
+                    ${isAr ? 'تفاصيل الموعد المؤكّد' : isTr ? 'Onaylanan Görüşme Detayları' : 'Confirmed Session Details'}
+                  </div>
+                  <div style="font-size:20px;line-height:1.6;color:#f5e09b;font-weight:800;margin:0 0 6px 0;">
+                    ${escapeHtml(data.meetDate)} &nbsp;•&nbsp; ${escapeHtml(data.meetTime)}
+                  </div>
+                  ${
+                    data.timezone
+                      ? `<div style="font-size:13px;color:#d8cef2;margin:0 0 18px 0;">${escapeHtml(data.timezone)}</div>`
+                      : '<div style="height:14px;"></div>'
+                  }
+                  <div align="center" style="text-align:center;margin:8px 0 14px 0;">
+                    <a href="${escapeHtml(safeMeetHref)}" style="display:inline-block;padding:15px 34px;border-radius:999px;background:linear-gradient(135deg,#f5e09b,#d4af37);color:#120826;font-size:16px;font-weight:800;text-decoration:none;line-height:1.4;">
+                      ${isAr ? 'الدخول إلى لقاء Google Meet الآن ✦' : isTr ? 'Google Meet Görüşmesine Katıl ✦' : 'Join Google Meet Session Now ✦'}
+                    </a>
+                  </div>
+                  <div style="font-size:12px;color:#c7b9e6;text-align:center;line-height:1.7;">
+                    ${isAr ? 'رابط اللقاء المباشر:' : isTr ? 'Doğrudan Görüşme Bağlantısı:' : 'Direct Meeting Link:'}<br />
+                    <a href="${escapeHtml(safeMeetHref)}" dir="ltr" style="display:inline-block;direction:ltr;unicode-bidi:embed;color:#34d399;text-decoration:none;font-weight:700;word-break:break-all;margin-top:4px;">
+                      ${escapeHtml(safeMeetHref)}
+                    </a>
+                  </div>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+        ${noteBlockHtml}
+        <tr>
+          <td dir="${dir}" align="${align}" style="padding:0 26px 22px 26px;font-family:${fontStack};">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" dir="${dir}" style="width:100%;border-collapse:separate;background-color:#190c33;border:1px solid #331e5c;border-radius:16px;">
+              <tr>
+                <td dir="${dir}" align="${align}" style="padding:18px 20px;font-family:${fontStack};">
+                  <div style="font-size:13px;color:#f5e09b;font-weight:800;margin:0 0 10px 0;">
+                    ${isAr ? 'محاور لقائنا التعريفي:' : isTr ? 'Görüşme Konularımız:' : 'What We Will Cover Together:'}
+                  </div>
+                  <p style="margin:0 0 8px 0;font-size:14px;line-height:1.85;color:#e4dcf7;">
+                    ${isAr ? '• شرح تفصيلي لمنظومة برنامج دعم المؤثرين (SMIP) ومتجرك الشخصي الجاهز.' : isTr ? '• DXN SMIP sistemi ve hazır kişisel mağazanızın detaylı tanıtımı.' : '• Complete walkthrough of the DXN SMIP framework & your turnkey storefront.'}
+                  </p>
+                  <p style="margin:0 0 8px 0;font-size:14px;line-height:1.85;color:#e4dcf7;">
+                    ${isAr ? '• توضيح مسارات الأرباح بالتجزئة وعمولات الشبكة حتى 37% بكل شفافية.' : isTr ? '• Perakende kârları ve %37’ye varan ağ komisyonlarının şeffaf açıklaması.' : '• Transparent breakdown of retail margins & network commissions up to 37%.'}
+                  </p>
+                  <p style="margin:0;font-size:14px;line-height:1.85;color:#e4dcf7;">
+                    ${isAr ? '• آلية رفع حسابك للقبول الرسمي في البرنامج أو المسار الخاص بالتأهيل.' : isTr ? '• Programa resmi kabul veya özel eğitim süreci adımları.' : '• Next steps for official program acceptance or tailored creator onboarding.'}
+                  </p>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+        <tr>
+          <td dir="${dir}" align="${align}" style="padding:20px 26px;background-color:#0d051c;border-top:1px solid #2b184d;font-family:${fontStack};">
+            <p style="margin:0 0 6px 0;font-size:15px;color:#f5e09b;font-weight:800;">
+              ${isAr ? 'بانتظار لقائك بكل ترحيب — المدربة خديجة إبراهيم' : isTr ? 'Görüşmemizi sabırsızlıkla bekliyorum — Eğitmen Khadeja Ibrahim' : 'Looking forward to meeting you — Coach Khadeja Ibrahim'}
+            </p>
+            <p style="margin:0 0 14px 0;font-size:13px;line-height:1.8;color:#9b8cc4;">
+              ${isAr ? 'مبادرة ريادة الأعمال وتوجيه المؤثرين • برنامج DXN SMIP' : isTr ? 'Girişimcilik & İçerik Üreticisi Mentorluğu • DXN SMIP' : 'Entrepreneurship & Creator Mentorship • DXN SMIP'}
+            </p>
+            <a href="${WHATSAPP_URL}" style="display:inline-block;padding:9px 18px;margin:0 0 6px 6px;border-radius:999px;background-color:#10b981;color:#051d15;font-size:12px;font-weight:800;text-decoration:none;">
+              ${isAr ? 'للتنسيق أو تعديل الموعد عبر واتساب' : isTr ? 'WhatsApp ile İletişim' : 'Reschedule on WhatsApp'}
+            </a>
+            <a href="${DXN_REGISTER_URL}" style="display:inline-block;padding:9px 18px;margin:0 0 6px 0;border-radius:999px;background-color:#281450;border:1px solid #d4af37;color:#f5e09b;font-size:12px;font-weight:800;text-decoration:none;">
+              ${isAr ? 'رابط التسجيل الفوري في DXN ✦' : isTr ? 'DXN Anında Kayıt ✦' : 'Instant DXN Registration ✦'}
+            </a>
+          </td>
+        </tr>
+      </table>
+    </div>
+  </body>
+</html>`;
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
@@ -532,6 +711,123 @@ export default {
       }
 
       return jsonResponse({ ok: true, provider: 'resend' });
+    }
+
+    // 2. Private Passcode-Protected VIP Google Meet Invitation Endpoint
+    if (url.pathname === '/api/send-invite') {
+      if (request.method === 'OPTIONS') return new Response(null, { status: 204 });
+      if (request.method !== 'POST') {
+        return jsonResponse({ ok: false, code: 'METHOD_NOT_ALLOWED' }, 405);
+      }
+
+      const expectedPasscode = env.ADMIN_INVITE_PASSCODE?.trim();
+      const resendApiKey = env.RESEND_API_KEY?.trim();
+      if (!expectedPasscode || !resendApiKey) {
+        return jsonResponse({ ok: false, code: 'NOT_CONFIGURED' }, 503);
+      }
+
+      let payload: InvitePayload;
+      try {
+        payload = (await request.json()) as InvitePayload;
+      } catch {
+        return jsonResponse({ ok: false, code: 'INVALID_JSON' }, 400);
+      }
+
+      const providedPasscode = (payload.passcode || '').trim();
+      if (!timingSafeEqual(providedPasscode, expectedPasscode)) {
+        return jsonResponse({ ok: false, code: 'UNAUTHORIZED' }, 401);
+      }
+
+      const creatorName = (payload.creatorName || '').trim();
+      const creatorEmail = (payload.creatorEmail || '').trim();
+      const meetUrl = (payload.meetUrl || '').trim();
+      const meetDate = (payload.meetDate || '').trim();
+      const meetTime = (payload.meetTime || '').trim();
+      const timezone = (payload.timezone || '').trim();
+      const personalNote = (payload.personalNote || '').trim();
+      const lang: 'ar' | 'en' | 'tr' =
+        payload.lang === 'en' || payload.lang === 'tr' ? payload.lang : 'ar';
+
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!creatorName || !emailRegex.test(creatorEmail) || !meetUrl || !meetDate || !meetTime) {
+        return jsonResponse({ ok: false, code: 'VALIDATION_ERROR' }, 400);
+      }
+
+      const recipientEmail = env.RECIPIENT_EMAIL?.trim() || 'ki@khadija-ibrahim.com';
+      const fromAddress =
+        env.RESEND_FROM_EMAIL?.trim() || 'Khadeja Ibrahim | DXN SMIP <ki@khadija-ibrahim.com>';
+
+      const subject =
+        lang === 'ar'
+          ? 'دعوة لقاء خاص عبر Google Meet — المدربة خديجة إبراهيم | DXN SMIP'
+          : lang === 'tr'
+            ? 'Özel Google Meet VIP Daveti — Eğitmen Khadeja Ibrahim | DXN SMIP'
+            : 'Private Google Meet VIP Invitation — Coach Khadeja Ibrahim | DXN SMIP';
+
+      const html = buildVipMeetInviteHtml({
+        creatorName,
+        meetUrl,
+        meetDate,
+        meetTime,
+        timezone,
+        personalNote,
+        lang,
+      });
+
+      const plainText =
+        lang === 'ar'
+          ? [
+              `أهلاً بك ${creatorName}،`,
+              'يسعدني تأكيد موعد لقائنا التعريفي الخاص عبر Google Meet لبرنامج دعم المؤثرين من DXN (SMIP):',
+              `• الموعد: ${meetDate} — ${meetTime}${timezone ? ` (${timezone})` : ''}`,
+              `• رابط Google Meet: ${meetUrl}`,
+              ...(personalNote ? ['', personalNote] : []),
+              '',
+              'بانتظار لقائك بكل ترحيب،',
+              'المدربة خديجة إبراهيم',
+            ].join('\n')
+          : [
+              `Welcome ${creatorName},`,
+              'Your private Google Meet briefing for the DXN Social Media Influencer Program (SMIP) is confirmed:',
+              `• Schedule: ${meetDate} — ${meetTime}${timezone ? ` (${timezone})` : ''}`,
+              `• Google Meet Link: ${meetUrl}`,
+              ...(personalNote ? ['', personalNote] : []),
+              '',
+              'Looking forward to meeting you,',
+              'Coach Khadeja Ibrahim',
+            ].join('\n');
+
+      const bodyObj: Record<string, unknown> = {
+        from: fromAddress,
+        to: [creatorEmail],
+        reply_to: recipientEmail,
+        subject,
+        html,
+        text: plainText,
+      };
+      if (creatorEmail.toLowerCase() !== recipientEmail.toLowerCase()) {
+        bodyObj.bcc = [recipientEmail];
+      }
+
+      const sendRes = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${resendApiKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(bodyObj),
+      });
+
+      if (!sendRes.ok) {
+        const errText = await sendRes.text();
+        console.error(
+          JSON.stringify({ event: 'resend_invite_error', status: sendRes.status, detail: errText }),
+        );
+        return jsonResponse({ ok: false, code: 'DELIVERY_FAILED' }, 502);
+      }
+
+      const resData = (await sendRes.json()) as { id?: string };
+      return jsonResponse({ ok: true, id: resData.id });
     }
 
     const assetRes = await env.ASSETS.fetch(request);

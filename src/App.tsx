@@ -15,6 +15,7 @@ import { FaqAndApplySection } from './components/FaqAndApplySection';
 import { FloatingWhatsApp } from './components/FloatingWhatsApp';
 import { ScrollToTopRing } from './components/ScrollToTopRing';
 import { LuxuryCursor } from './components/LuxuryCursor';
+import { AdminInvitePage } from './components/AdminInvitePage';
 
 export function App() {
   const [loadProgress, setLoadProgress] = useState(0);
@@ -28,6 +29,15 @@ export function App() {
     setLoadProgress(100);
     setLoaded(true);
   }, []);
+
+  // Dedicated private VIP Google Meet Invitation panel route (/invite)
+  const isInviteRoute =
+    typeof window !== 'undefined' &&
+    (window.location.pathname === '/invite' || window.location.pathname === '/invite/');
+
+  if (isInviteRoute) {
+    return <AdminInvitePage />;
+  }
 
   return (
     <AppProvider>
