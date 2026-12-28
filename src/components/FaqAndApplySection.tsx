@@ -12,6 +12,8 @@ import {
   Mail,
   UserPlus,
   ExternalLink,
+  Video,
+  Clock,
 } from 'lucide-react';
 import { BRAND_CONFIG, buildWhatsAppUrl } from '../config';
 import { DxnOfficialLogo } from './DxnOfficialLogo';
@@ -25,6 +27,7 @@ export function FaqAndApplySection() {
   const [accountUrl, setAccountUrl] = useState('');
   const [niche, setNiche] = useState<string>(t.apply.niches[0]);
   const [followersTier, setFollowersTier] = useState<string>(t.apply.tiers[1]);
+  const [meetTime, setMeetTime] = useState<string>(t.apply.meetTimes[2]);
   const [submitted, setSubmitted] = useState(false);
   const [copied, setCopied] = useState(false);
 
@@ -32,7 +35,68 @@ export function FaqAndApplySection() {
     setCountry(t.apply.countries[0]);
     setNiche(t.apply.niches[0]);
     setFollowersTier(t.apply.tiers[1]);
-  }, [lang, t.apply.countries, t.apply.niches, t.apply.tiers]);
+    setMeetTime(t.apply.meetTimes[2]);
+  }, [lang, t.apply.countries, t.apply.niches, t.apply.tiers, t.apply.meetTimes]);
+
+  const handleGoogleMeetEmail = () => {
+    const subject =
+      lang === 'en'
+        ? 'Google Meet Request — DXN SMIP Program'
+        : lang === 'tr'
+          ? 'Google Meet Görüşme Talebi — DXN SMIP Programı'
+          : 'طلب حجز لقاء تعريفي عبر Google Meet — برنامج DXN SMIP';
+
+    const bodyLines =
+      lang === 'en'
+        ? [
+            'Hello Coach Khadeja Ibrahim,',
+            '',
+            'I would like to schedule a Google Meet introductory session to learn more about the DXN SMIP program.',
+            '',
+            `• Full Name: ${fullName.trim() || '(Please enter your name)'}`,
+            `• Country: ${country}`,
+            `• Main Account: ${accountUrl.trim() || '(Please enter your account link)'}`,
+            `• Content Niche: ${niche}`,
+            `• Approx. Followers: ${followersTier}`,
+            `• Preferred Time Slot: ${meetTime}`,
+            '',
+            'Looking forward to your reply with the Google Meet link.',
+          ]
+        : lang === 'tr'
+          ? [
+              'Merhaba Eğitmen Khadeja Ibrahim,',
+              '',
+              'DXN SMIP programı hakkında bilgi almak için Google Meet üzerinden tanıtım görüşmesi talep ediyorum.',
+              '',
+              `• Ad Soyad: ${fullName.trim() || '(Adınız Soyadınız)'}`,
+              `• Ülke: ${country}`,
+              `• Ana Hesap Linki: ${accountUrl.trim() || '(Hesap linkiniz)'}`,
+              `• İçerik Alanı: ${niche}`,
+              `• Takipçi Sayısı: ${followersTier}`,
+              `• Tercih Edilen Zaman: ${meetTime}`,
+              '',
+              'Google Meet bağlantısı için dönüşünüzü bekliyorum.',
+            ]
+          : [
+              'السلام عليكم أستاذة خديجة إبراهيم،',
+              '',
+              'أرغب بحجز لقاء تعريفي عبر Google Meet للتعرّف على تفاصيل برنامج دعم المؤثرين من DXN (SMIP).',
+              '',
+              `• الاسم الكامل: ${fullName.trim() || '(اكتب اسمك هنا)'}`,
+              `• الدولة: ${country}`,
+              `• رابط الحساب الرئيسي: ${accountUrl.trim() || '(ضع رابط حسابك هنا)'}`,
+              `• مجال المحتوى: ${niche}`,
+              `• عدد المتابعين التقريبي: ${followersTier}`,
+              `• الفترة المفضلة للقاء: ${meetTime}`,
+              '',
+              'أتطلع لردّك الكريم برابط وموعد لقاء Google Meet.',
+            ];
+
+    const mailtoUrl = `mailto:${BRAND_CONFIG.email}?subject=${encodeURIComponent(
+      subject
+    )}&body=${encodeURIComponent(bodyLines.join('\n'))}`;
+    window.location.href = mailtoUrl;
+  };
 
   const handleShare = async () => {
     const shareData = {
@@ -418,6 +482,74 @@ export function FaqAndApplySection() {
                   </p>
                 )}
               </form>
+
+              {/* Luxury Google Meet Email Booking Card */}
+              <div className="glass-card-gold shimmer-gold mt-7 rounded-2xl p-5 sm:p-6">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#10B981]/25 to-[#D4AF37]/20 text-[#F5E09B] ring-1 ring-[#D4AF37]/45">
+                      <Video className="h-5 w-5" />
+                    </div>
+                    <div>
+                      <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold text-[#10B981]">
+                        {t.apply.meetBadge}
+                      </span>
+                      <h3 className="font-display text-lg font-black text-white sm:text-xl">
+                        {t.apply.meetTitle}
+                      </h3>
+                    </div>
+                  </div>
+                  <span
+                    dir="ltr"
+                    className="rounded-full border border-[#D4AF37]/30 bg-[#120826]/75 px-3 py-1 text-[11px] font-bold text-[#F5E09B]"
+                  >
+                    {BRAND_CONFIG.email}
+                  </span>
+                </div>
+
+                <p className="mt-3 text-xs leading-relaxed text-[#EFE9FA]/85 sm:text-sm">
+                  {t.apply.meetDesc}
+                </p>
+
+                {/* Preferred Time Slot Pills */}
+                <div className="mt-4">
+                  <div className="mb-2 flex items-center gap-1.5 text-xs font-bold text-[#D8CEF2]">
+                    <Clock className="h-3.5 w-3.5 text-[#F5E09B]" />
+                    <span>{t.apply.meetTimeLabel}</span>
+                  </div>
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                    {t.apply.meetTimes.map((slot) => {
+                      const active = meetTime === slot;
+                      return (
+                        <button
+                          key={slot}
+                          type="button"
+                          onClick={() => setMeetTime(slot)}
+                          className={`cursor-pointer rounded-xl border px-3 py-2 text-xs font-bold transition-all ${
+                            active
+                              ? 'border-[#F5E09B] bg-[#D4AF37]/25 text-[#F5E09B] shadow-[0_0_14px_rgba(212,175,55,0.28)]'
+                              : 'border-white/12 bg-[#120826]/70 text-[#D8CEF2]/80 hover:border-[#D4AF37]/40'
+                          }`}
+                        >
+                          {slot}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleGoogleMeetEmail}
+                  className="btn-register-luxury mt-4 flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-2xl px-5 py-3.5 text-sm font-extrabold sm:text-base"
+                >
+                  <Mail className="h-5 w-5" />
+                  <span>{t.apply.meetBtn}</span>
+                </button>
+                <p className="mt-2 text-center text-[11px] text-[#D8CEF2]/70">
+                  {t.apply.meetNote}
+                </p>
+              </div>
             </motion.div>
           </div>
         </div>
