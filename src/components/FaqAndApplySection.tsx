@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useState, useEffect, type FormEvent } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   ChevronDown,
@@ -9,90 +9,35 @@ import {
   HelpCircle,
   Share2,
   Check,
+  Mail,
+  UserPlus,
+  ExternalLink,
 } from 'lucide-react';
 import { BRAND_CONFIG, buildWhatsAppUrl } from '../config';
 import { DxnOfficialLogo } from './DxnOfficialLogo';
-
-const FAQ_ITEMS = [
-  {
-    q: 'هل الانضمام مجاني؟',
-    a: 'نعم، العضوية والمتجر الإلكتروني مجانيان وفق آلية البرنامج. ويخضع تقديم الطلب لمراجعة الحسابات والموافقة عليها.',
-  },
-  {
-    q: 'هل تشترط الأرباح تحقيق 100 PV شهريًا؟',
-    a: 'لا يشترط الربح من البيع بالتجزئة عبر الرابط الشخصي تحقيق 100 PV شهريًا. أما عمولات ومكافآت الخطة التسويقية الاعتيادية فتشترط تحقيق التأهيل الشخصي الشهري البالغ 100 PV وفق شروط الخطة المعتمدة. وكونك مؤثرًا، يمكنك تحقيق التأهيل الشهري من مشتريات جمهورك المؤهلة عبر رابطك الشخصي، دون اشتراط شراء شخصي.',
-  },
-  {
-    q: 'هل ألتزم بالإعلان أو الاستمرار؟',
-    a: 'المشروع اختياري بالكامل؛ تبدأ بإرادتك وتستمر إذا ناسبك، ويمكنك التوقف دون إلزام بالنشر أو الاستمرار، ودون غرامات أو شروط جزائية عند التوقف عن ممارسة النشاط. تبقى عمولات ومكافآت الخطة التسويقية الاعتيادية خاضعة لشروط التأهيل المعتمدة.',
-  },
-  {
-    q: 'هل يمكنني التسويق في جميع الدول؟',
-    a: 'المتجر مرتبط حاليًا بسوق التسجيل وتوفر المنتجات وخيارات التوصيل فيه. التوسع عبر الحدود جزء من خطط التطوير.',
-  },
-  {
-    q: 'هل أستطيع اختيار المنتجات؟',
-    a: 'نعم، يمكن اختيار ما يصل إلى 12 منتجًا لإبرازها في واجهة المتجر واختيار ما يلائم محتواك وجمهورك.',
-  },
-  {
-    q: 'كيف سيتم توزيع الأعضاء باستخدام الذكاء الاصطناعي؟',
-    a: 'تعمل شركة DXN حاليًا على إطلاق نظام توزيع الأعضاء باستخدام الذكاء الاصطناعي. سيتم الإعلان عن آلية عمله وتفاصيله فور إطلاقه رسميًا. هذه الميزة قيد التطوير حاليًا ولا يوجد موعد إطلاق محدد.',
-  },
-  {
-    q: 'هل يمكن للمؤثر التأهل للرحلات الدولية والوصول إلى رتبة السفير الملكي؟',
-    a: 'نعم. يتمتع المؤثر بجميع الفرص والمزايا المتاحة لأعضاء DXN وفق شروط الخطة التسويقية المعتمدة، بما في ذلك بناء شبكة أعمال، والعمولات والمكافآت، والترقيات والرتب القيادية، والرحلات الدولية التحفيزية، وإمكانية الوصول إلى رتبة السفير الملكي Royal Ambassador عند استيفاء شروط التأهل.',
-  },
-  {
-    q: 'هل يمكن للمؤثر الحصول على عينات مجانية من المنتجات؟',
-    a: 'يمكن دراسة الطلبات لكل حالة على حدة. بالنسبة للمؤثرين ذوي الانتشار الواسع والتفاعل المرتفع الذين يخططون لزيارة مكاتب الشركة، يمكن التنسيق مسبقًا مع الإدارة للحصول على الموافقة اللازمة لتقديم عينات مناسبة.',
-  },
-  {
-    q: 'كيف أحصل على التفاصيل المالية؟',
-    a: 'بعد القبول المبدئي يتم إرسال تفاصيل الخطة، ونسب الأرباح والعمولات، وشروط الرتب والمكافآت والرحلات المعتمدة قبل بدء النشاط.',
-  },
-  {
-    q: 'هل تقديم طلب اللقاء يعني أنني انضممت إلى البرنامج؟',
-    a: 'لا. تقديم الطلب يعني رغبتك في لقاء تعريفي وشرح التفاصيل مع فريق المتابعة فقط. يمكنك اتخاذ قرار الانضمام لاحقًا بعد الاطلاع على التفاصيل.',
-  },
-];
-
-const COUNTRIES = [
-  'الإمارات العربية المتحدة',
-  'المملكة العربية السعودية',
-  'الكويت',
-  'قطر',
-  'البحرين',
-  'سلطنة عُمان',
-  'الأردن',
-  'دولة أخرى',
-];
-
-const NICHES = [
-  'لايف ستايل ويوميات',
-  'تعليم وتوعية',
-  'صحة وتغذية',
-  'رياضة ولياقة',
-  'عناية بالبشرة والجمال',
-  'ريادة أعمال ومحتوى مهني',
-  'أخرى',
-];
-
-const FOLLOWER_TIERS = ['أقل من 10K', '10K - 50K', '+50K'];
+import { useApp } from '../context/AppContext';
 
 export function FaqAndApplySection() {
+  const { t, lang, isRtl } = useApp();
   const [openIdx, setOpenIdx] = useState<number | null>(0);
   const [fullName, setFullName] = useState('');
-  const [country, setCountry] = useState(COUNTRIES[0]);
+  const [country, setCountry] = useState<string>(t.apply.countries[0]);
   const [accountUrl, setAccountUrl] = useState('');
-  const [niche, setNiche] = useState(NICHES[0]);
-  const [followersTier, setFollowersTier] = useState(FOLLOWER_TIERS[1]);
+  const [niche, setNiche] = useState<string>(t.apply.niches[0]);
+  const [followersTier, setFollowersTier] = useState<string>(t.apply.tiers[1]);
   const [submitted, setSubmitted] = useState(false);
   const [copied, setCopied] = useState(false);
 
+  useEffect(() => {
+    setCountry(t.apply.countries[0]);
+    setNiche(t.apply.niches[0]);
+    setFollowersTier(t.apply.tiers[1]);
+  }, [lang, t.apply.countries, t.apply.niches, t.apply.tiers]);
+
   const handleShare = async () => {
     const shareData = {
-      title: 'المدربة خديجة إبراهيم | برنامج دعم المؤثرين DXN (SMIP)',
-      text: 'حوّل تأثيرك الرقمي إلى مشروعك التجاري الخاص بصفر تكلفة وصفر أعباء لوجستية مع المدربة خديجة إبراهيم.',
+      title: `${t.ownerName} | DXN SMIP`,
+      text: t.hero.line3,
       url: window.location.href,
     };
 
@@ -101,7 +46,7 @@ export function FaqAndApplySection() {
         await navigator.share(shareData);
         return;
       } catch {
-        // User cancelled share sheet or unsupported; fall back to copy
+        // Fall back to copy
       }
     }
 
@@ -110,24 +55,47 @@ export function FaqAndApplySection() {
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2600);
     } catch {
-      // Ignore clipboard permission errors
+      // Ignore clipboard errors
     }
   };
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
-    const message = [
-      'السلام عليكم أستاذة خديجة إبراهيم،',
-      'أرغب بالتقديم للانضمام إلى برنامج دعم المؤثرين من DXN (SMIP):',
-      '',
-      `• الاسم الكامل: ${fullName.trim()}`,
-      `• الدولة: ${country}`,
-      `• رابط الحساب الرئيسي: ${accountUrl.trim()}`,
-      `• مجال المحتوى: ${niche}`,
-      `• عدد المتابعين التقريبي: ${followersTier}`,
-      '',
-      'أتطلع لتوجيهك الكريم لبدء الرحلة.',
-    ].join('\n');
+    const message =
+      lang === 'en'
+        ? [
+            'Hello Coach Khadeja Ibrahim,',
+            'I would like to apply for the DXN Social Media Influencer Program (SMIP):',
+            '',
+            `• Full Name: ${fullName.trim()}`,
+            `• Country: ${country}`,
+            `• Main Account: ${accountUrl.trim()}`,
+            `• Content Niche: ${niche}`,
+            `• Approx. Followers: ${followersTier}`,
+          ].join('\n')
+        : lang === 'tr'
+          ? [
+              'Merhaba Eğitmen Khadeja Ibrahim,',
+              'DXN Sosyal Medya Fenomen Programına (SMIP) başvurmak istiyorum:',
+              '',
+              `• Ad Soyad: ${fullName.trim()}`,
+              `• Ülke: ${country}`,
+              `• Ana Hesap Linki: ${accountUrl.trim()}`,
+              `• İçerik Alanı: ${niche}`,
+              `• Takipçi Sayısı: ${followersTier}`,
+            ].join('\n')
+          : [
+              'السلام عليكم أستاذة خديجة إبراهيم،',
+              'أرغب بالتقديم للانضمام إلى برنامج دعم المؤثرين من DXN (SMIP):',
+              '',
+              `• الاسم الكامل: ${fullName.trim()}`,
+              `• الدولة: ${country}`,
+              `• رابط الحساب الرئيسي: ${accountUrl.trim()}`,
+              `• مجال المحتوى: ${niche}`,
+              `• عدد المتابعين التقريبي: ${followersTier}`,
+              '',
+              'أتطلع لتوجيهك الكريم لبدء الرحلة.',
+            ].join('\n');
 
     setSubmitted(true);
     window.open(buildWhatsAppUrl(message), '_blank', 'noopener,noreferrer');
@@ -147,15 +115,16 @@ export function FaqAndApplySection() {
           >
             <span className="inline-flex items-center gap-2 rounded-full border border-[#D4AF37]/30 bg-[#231147]/70 px-4 py-1 text-xs font-bold text-[#F5E09B]">
               <HelpCircle className="h-3.5 w-3.5" />
-              الأسئلة الشائعة
+              {t.faq.badge}
             </span>
             <h2 className="font-display mt-3.5 text-2xl leading-[1.3] font-black text-white sm:mt-4 sm:text-4xl">
-              كل ما تحتاج إلى معرفته <span className="text-gold-gradient">قبل البدء.</span>
+              {t.faq.h2Start}
+              <span className="text-gold-gradient">{t.faq.h2Gold}</span>
             </h2>
           </motion.div>
 
           <div className="mt-10 space-y-3.5">
-            {FAQ_ITEMS.map((item, idx) => {
+            {t.faq.items.map((item, idx) => {
               const isOpen = openIdx === idx;
               return (
                 <div
@@ -169,7 +138,9 @@ export function FaqAndApplySection() {
                   <button
                     type="button"
                     onClick={() => setOpenIdx(isOpen ? null : idx)}
-                    className="flex w-full items-center justify-between gap-4 px-5 py-4.5 text-right sm:px-6"
+                    className={`flex w-full cursor-pointer items-center justify-between gap-4 px-5 py-4.5 sm:px-6 ${
+                      isRtl ? 'text-right' : 'text-left'
+                    }`}
                   >
                     <span className="font-display text-base font-bold text-white sm:text-lg">
                       {item.q}
@@ -206,21 +177,21 @@ export function FaqAndApplySection() {
       <section id="apply" className="relative z-10 py-12 sm:py-20 lg:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 items-stretch gap-8 lg:grid-cols-12">
-            {/* Right Side: Coach Khadeja Ibrahim Executive Card */}
+            {/* Coach Khadeja Ibrahim Executive Card */}
             <motion.div
               initial={{ opacity: 0, y: 24 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.25 }}
               transition={{ duration: 0.6 }}
-              className="glass-card-gold flex flex-col justify-between rounded-3xl p-7 sm:p-9 lg:col-span-5"
+              className="glass-card-gold flex flex-col justify-between rounded-3xl p-6 sm:p-9 lg:col-span-5"
             >
               <div>
                 <div className="inline-flex items-center gap-2 rounded-full border border-[#D4AF37]/35 bg-[#120826]/70 px-3.5 py-1 text-xs font-bold text-[#F5E09B]">
                   <Sparkles className="h-3.5 w-3.5" />
-                  إشراف وتوجيه مباشر
+                  {t.apply.supervision}
                 </div>
 
-                {/* Official Co-Branded Identity: Coach Khadeja Ibrahim + Official DXN Logo */}
+                {/* Official Co-Branded Identity */}
                 <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#D4AF37]/25 bg-[#120826]/65 p-4">
                   <div className="flex items-center gap-3.5">
                     <div className="relative flex h-[84px] w-[84px] shrink-0 items-center justify-center">
@@ -228,14 +199,14 @@ export function FaqAndApplySection() {
                       <div className="relative h-[78px] w-[78px] overflow-hidden rounded-full bg-[#120826] shadow-[0_0_28px_rgba(212,175,55,0.3)]">
                         <img
                           src={BRAND_CONFIG.logoPath}
-                          alt={BRAND_CONFIG.ownerNameAr}
+                          alt={t.ownerName}
                           className="logo-blend h-full w-full scale-105 object-cover"
                         />
                       </div>
                     </div>
                     <div>
                       <h3 className="font-display text-xl font-black text-gold-gradient sm:text-2xl">
-                        {BRAND_CONFIG.ownerNameAr}
+                        {t.ownerName}
                       </h3>
                       <p className="mt-0.5 text-xs font-semibold text-[#D8CEF2]/80">
                         Khadeja Ibrahim • ENTREPRENEURSHIP
@@ -243,86 +214,107 @@ export function FaqAndApplySection() {
                     </div>
                   </div>
 
-                  {/* Official Crisp DXN Logo Badge */}
                   <div className="flex flex-col items-center gap-1">
                     <DxnOfficialLogo className="h-16 w-16" />
                     <span className="text-[10px] font-bold text-[#F5E09B]/85">
-                      شريك برنامج SMIP
+                      {t.apply.partnerTag}
                     </span>
                   </div>
                 </div>
 
-                <blockquote className="mt-6 rounded-2xl border border-[#D4AF37]/25 bg-[#120826]/70 p-5 text-base leading-relaxed font-medium text-[#EFE9FA]">
-                  «أرافقك خطوة بخطوة لتحويل تأثيرك الرقمي إلى مشروع حقيقي ومستدام. قرارك في الوقت الذي يناسبك.. ابدأ رحلتك اليوم بخطوة بسيطة.»
+                <blockquote className="mt-6 rounded-2xl border border-[#D4AF37]/25 bg-[#120826]/70 p-5 text-sm leading-relaxed font-medium text-[#EFE9FA] sm:text-base">
+                  {t.apply.quote}
                 </blockquote>
 
                 <ul className="mt-6 space-y-3 text-sm text-[#D8CEF2]/85">
-                  {[
-                    'جلسة توجيه أولية لتحديد المسار الأنسب لحسابك.',
-                    'مرافقة عملية في أول 90 يوماً لتحقيق نتائج ملموسة.',
-                    'تواصل مباشر وسريع عبر واتساب دون وسطاء.',
-                  ].map((item) => (
+                  {t.apply.bullets.map((item) => (
                     <li key={item} className="flex items-start gap-2.5">
                       <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#10B981]" />
                       <span>{item}</span>
                     </li>
                   ))}
                 </ul>
+
+                {/* Official Direct Email */}
+                <a
+                  href={`mailto:${BRAND_CONFIG.email}`}
+                  className="mt-5 flex items-center justify-between gap-2 rounded-2xl border border-[#D4AF37]/30 bg-[#120826]/70 px-4 py-3 text-xs font-bold text-[#EFE9FA] transition-all hover:border-[#F5E09B] sm:text-sm"
+                >
+                  <span className="inline-flex items-center gap-2.5">
+                    <Mail className="h-4 w-4 text-[#F5E09B]" />
+                    <span dir="ltr">{BRAND_CONFIG.email}</span>
+                  </span>
+                  <ExternalLink className="h-3.5 w-3.5 text-[#F5E09B]/80" />
+                </a>
               </div>
 
-              <div className="mt-8 flex flex-col gap-2.5 border-t border-white/10 pt-5">
+              {/* Action Buttons: Luxury Instant DXN Registration + Direct WhatsApp + Share */}
+              <div className="mt-6 flex flex-col gap-2.5 border-t border-white/10 pt-5">
                 <a
-                  href={buildWhatsAppUrl(
-                    'السلام عليكم أستاذة خديجة، أرغب بالتواصل المباشر للاستفسار عن برنامج مؤثرين DXN.'
-                  )}
+                  href={BRAND_CONFIG.instantRegisterUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-2xl border border-[#10B981]/40 bg-[#10B981]/12 px-5 py-3.5 text-sm font-bold text-[#34D399] transition-all hover:bg-[#10B981] hover:text-[#071B15]"
+                  className="btn-register-luxury flex w-full flex-col items-center justify-center rounded-2xl px-5 py-3.5 text-center"
+                >
+                  <span className="inline-flex items-center gap-2 text-sm font-extrabold sm:text-base">
+                    <UserPlus className="h-5 w-5" />
+                    <span>{t.apply.instantRegisterBtn}</span>
+                    <ExternalLink className="h-4 w-4" />
+                  </span>
+                  <span className="mt-0.5 text-[11px] font-medium text-white/90">
+                    {t.apply.instantRegisterSub}
+                  </span>
+                </a>
+
+                <a
+                  href={buildWhatsAppUrl(t.hero.waGreeting)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-2xl border border-[#10B981]/40 bg-[#10B981]/12 px-5 py-3 text-sm font-bold text-[#10B981] transition-all hover:bg-[#10B981] hover:text-[#071B15]"
                 >
                   <MessageCircle className="h-5 w-5" />
-                  <span>تواصل مباشر عبر واتساب</span>
+                  <span>{t.apply.directWaBtn}</span>
                 </a>
 
                 <button
                   type="button"
                   onClick={handleShare}
-                  className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border border-[#D4AF37]/30 bg-white/5 px-5 py-3 text-xs font-bold text-[#F5E09B] transition-all hover:border-[#F5E09B] hover:bg-[#D4AF37]/15 sm:text-sm"
+                  className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border border-[#D4AF37]/30 bg-white/5 px-5 py-2.5 text-xs font-bold text-[#F5E09B] transition-all hover:border-[#F5E09B] hover:bg-[#D4AF37]/15 sm:text-sm"
                 >
                   {copied ? (
                     <>
                       <Check className="h-4 w-4 text-[#10B981]" />
-                      <span className="text-[#34D399]">تم نسخ رابط الصفحة ✓</span>
+                      <span className="text-[#10B981]">{t.apply.copiedMsg}</span>
                     </>
                   ) : (
                     <>
                       <Share2 className="h-4 w-4" />
-                      <span>شارك الفرصة مع صديق مؤثر</span>
+                      <span>{t.apply.shareBtn}</span>
                     </>
                   )}
                 </button>
               </div>
             </motion.div>
 
-            {/* Left Side: Smart WhatsApp Application Form */}
+            {/* Smart WhatsApp Application Form */}
             <motion.div
               initial={{ opacity: 0, y: 24 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.25 }}
               transition={{ duration: 0.6, delay: 0.1 }}
-              className="glass-card rounded-3xl p-7 sm:p-9 lg:col-span-7"
+              className="glass-card rounded-3xl p-6 sm:p-9 lg:col-span-7"
             >
               <h2 className="font-display text-2xl font-black text-white sm:text-3xl">
-                قدّم طلب الانضمام <span className="text-gold-gradient">في دقيقة واحدة</span>
+                {t.apply.formTitleStart}
+                <span className="text-gold-gradient">{t.apply.formTitleGold}</span>
               </h2>
-              <p className="mt-2 text-sm text-[#D8CEF2]/80">
-                بمجرد الإرسال، سيتم تنسيق بياناتك تلقائياً وفتح محادثة واتساب مباشرة مع المدربة خديجة إبراهيم.
-              </p>
+              <p className="mt-2 text-sm text-[#D8CEF2]/80">{t.apply.formSub}</p>
 
               <form onSubmit={handleSubmit} className="mt-6 space-y-4">
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div>
                     <label htmlFor="fullName" className="mb-1.5 block text-xs font-bold text-[#EFE9FA]">
-                      الاسم الكامل *
+                      {t.apply.nameLabel}
                     </label>
                     <input
                       id="fullName"
@@ -330,14 +322,14 @@ export function FaqAndApplySection() {
                       required
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
-                      placeholder="مثال: سارة المنصوري"
+                      placeholder={t.apply.namePlaceholder}
                       className="w-full rounded-xl border border-[#D8CEF2]/20 bg-[#120826]/85 px-4 py-3 text-sm text-white placeholder-[#9B8CC4]/60 outline-none transition-all focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/25"
                     />
                   </div>
 
                   <div>
                     <label htmlFor="country" className="mb-1.5 block text-xs font-bold text-[#EFE9FA]">
-                      الدولة *
+                      {t.apply.countryLabel}
                     </label>
                     <select
                       id="country"
@@ -345,7 +337,7 @@ export function FaqAndApplySection() {
                       onChange={(e) => setCountry(e.target.value)}
                       className="w-full rounded-xl border border-[#D8CEF2]/20 bg-[#120826]/95 px-4 py-3 text-sm text-white outline-none transition-all focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/25"
                     >
-                      {COUNTRIES.map((c) => (
+                      {t.apply.countries.map((c) => (
                         <option key={c} value={c} className="bg-[#120826]">
                           {c}
                         </option>
@@ -356,7 +348,7 @@ export function FaqAndApplySection() {
 
                 <div>
                   <label htmlFor="accountUrl" className="mb-1.5 block text-xs font-bold text-[#EFE9FA]">
-                    رابط الحساب الرئيسي (Instagram / TikTok / YouTube) *
+                    {t.apply.accountLabel}
                   </label>
                   <input
                     id="accountUrl"
@@ -373,7 +365,7 @@ export function FaqAndApplySection() {
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div>
                     <label htmlFor="niche" className="mb-1.5 block text-xs font-bold text-[#EFE9FA]">
-                      مجال المحتوى *
+                      {t.apply.nicheLabel}
                     </label>
                     <select
                       id="niche"
@@ -381,7 +373,7 @@ export function FaqAndApplySection() {
                       onChange={(e) => setNiche(e.target.value)}
                       className="w-full rounded-xl border border-[#D8CEF2]/20 bg-[#120826]/95 px-4 py-3 text-sm text-white outline-none transition-all focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/25"
                     >
-                      {NICHES.map((n) => (
+                      {t.apply.niches.map((n) => (
                         <option key={n} value={n} className="bg-[#120826]">
                           {n}
                         </option>
@@ -391,7 +383,7 @@ export function FaqAndApplySection() {
 
                   <div>
                     <label htmlFor="followersTier" className="mb-1.5 block text-xs font-bold text-[#EFE9FA]">
-                      عدد المتابعين التقريبي *
+                      {t.apply.followersLabel}
                     </label>
                     <select
                       id="followersTier"
@@ -399,7 +391,7 @@ export function FaqAndApplySection() {
                       onChange={(e) => setFollowersTier(e.target.value)}
                       className="w-full rounded-xl border border-[#D8CEF2]/20 bg-[#120826]/95 px-4 py-3 text-sm text-white outline-none transition-all focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/25"
                     >
-                      {FOLLOWER_TIERS.map((tier) => (
+                      {t.apply.tiers.map((tier) => (
                         <option key={tier} value={tier} className="bg-[#120826]">
                           {tier}
                         </option>
@@ -409,20 +401,20 @@ export function FaqAndApplySection() {
                 </div>
 
                 <p className="text-[11px] leading-relaxed text-[#D8CEF2]/70">
-                  * تقديم الطلب هو لحجز لقاء تعريفي وشرح التفاصيل المالية المعتمدة فقط، ولا يُعد تسجيلاً ملزماً في العضوية (يُشترط بلوغ السن القانونية).
+                  {t.apply.legalNote}
                 </p>
 
                 <button
                   type="submit"
-                  className="btn-gold mt-2 flex w-full items-center justify-center gap-2.5 rounded-2xl px-6 py-4 text-base font-extrabold cursor-pointer"
+                  className="btn-gold mt-2 flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-2xl px-6 py-4 text-base font-extrabold"
                 >
                   <Send className="h-5 w-5" />
-                  <span>إرسال الطلب عبر واتساب مباشرة</span>
+                  <span>{t.apply.submitBtn}</span>
                 </button>
 
                 {submitted && (
-                  <p className="rounded-xl border border-[#10B981]/35 bg-[#10B981]/12 px-4 py-3 text-center text-xs font-bold text-[#34D399]">
-                    تم تجهيز رسالتك وفتح واتساب بنجاح! في حال لم تفتح النافذة تلقائياً، اضغط على زر الإرسال مرة أخرى.
+                  <p className="rounded-xl border border-[#10B981]/35 bg-[#10B981]/12 px-4 py-3 text-center text-xs font-bold text-[#10B981]">
+                    {t.apply.submittedMsg}
                   </p>
                 )}
               </form>
@@ -433,25 +425,33 @@ export function FaqAndApplySection() {
 
       {/* Executive Footer */}
       <footer className="relative z-10 border-t border-white/10 bg-[#0D051C]/90 pt-10 pb-20 sm:pb-12">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 text-center sm:flex-row sm:px-6 sm:text-right lg:px-8">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 text-center sm:flex-row sm:px-6 sm:text-start lg:px-8">
           <div className="flex items-center gap-3">
             <img
               src={BRAND_CONFIG.logoPath}
-              alt={BRAND_CONFIG.ownerNameAr}
+              alt={t.ownerName}
               className="h-10 w-10 rounded-full border border-[#D4AF37]/40 object-cover"
             />
             <div>
               <div className="font-display text-sm font-extrabold text-gold-gradient">
-                {BRAND_CONFIG.ownerNameAr} • {BRAND_CONFIG.taglineEn}
+                {t.ownerName} • {BRAND_CONFIG.taglineEn}
               </div>
-              <div className="text-xs text-[#D8CEF2]/65">
-                مبادرة ريادة الأعمال لصنّاع المحتوى — برنامج دعم المؤثرين DXN (SMIP)
+              <div className="mt-0.5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs text-[#D8CEF2]/75 sm:justify-start">
+                <span>{t.brandSubtitle}</span>
+                <a
+                  href={`mailto:${BRAND_CONFIG.email}`}
+                  dir="ltr"
+                  className="inline-flex items-center gap-1 font-semibold text-[#F5E09B] hover:underline"
+                >
+                  <Mail className="h-3.5 w-3.5" />
+                  {BRAND_CONFIG.email}
+                </a>
               </div>
             </div>
           </div>
 
           <p className="max-w-lg text-[11px] leading-relaxed text-[#D8CEF2]/60">
-            بوابة تعريفية مستقلة لبرنامج SMIP بإشراف المدربة خديجة إبراهيم، وليست الموقع الرسمي لشركة DXN. الأرقام التقديرية للتوضيح فقط، والأرباح غير مضمونة وتعتمد النتائج على جهدك ووقتك وسوقك وتختلف من شخص لآخر.
+            {t.apply.footerNote}
           </p>
         </div>
       </footer>

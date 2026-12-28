@@ -1,10 +1,12 @@
 export const BRAND_CONFIG = {
   ownerNameAr: 'المدربة خديجة إبراهيم',
-  ownerNameEn: 'Khadeja Ibrahim',
+  ownerNameEn: 'Coach Khadeja Ibrahim',
+  ownerNameTr: 'Eğitmen Khadeja Ibrahim',
   taglineEn: 'ENTREPRENEURSHIP',
   programNameAr: 'برنامج دعم المؤثرين من DXN (SMIP)',
-  // رقم واتساب المدربة خديجة (مع رمز الدولة بدون علامة +)
   whatsappNumber: '905010300070',
+  email: 'ki@khadija-ibrahim.com',
+  instantRegisterUrl: 'https://eworld.dxn2u.com/r/?c=820183225&l=ar',
   logoPath: '/logo.jpg',
 };
 

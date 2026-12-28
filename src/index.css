@@ -183,6 +183,137 @@
   transform: rotate(45deg) scale(1.25);
 }
 
+/* ==========================================================================
+   LUXURY LIGHT MODE (Eye-comfortable Warm Pearl-Lavender + Antique Gold)
+   ========================================================================== */
+html[data-theme="light"],
+html[data-theme="light"] body {
+  background:
+    radial-gradient(ellipse 80% 45% at 50% -5%, rgba(212, 175, 55, 0.14), transparent 65%),
+    radial-gradient(circle at 85% 30%, rgba(155, 140, 196, 0.14), transparent 45%),
+    #f6f3fb;
+  color: #1c1036;
+}
+
+html[data-theme="light"] main > section:not(#hero) .text-white,
+html[data-theme="light"] footer .text-white {
+  color: #1c1036 !important;
+}
+
+html[data-theme="light"] main > section:not(#hero) [class*="text-[#EFE9FA"],
+html[data-theme="light"] main > section:not(#hero) [class*="text-[#D8CEF2"],
+html[data-theme="light"] footer [class*="text-[#D8CEF2"] {
+  color: #3e2e62 !important;
+}
+
+html[data-theme="light"] main > section:not(#hero) [class*="text-[#9B8CC4"] {
+  color: #5c4b85 !important;
+}
+
+html[data-theme="light"] main > section:not(#hero) [class*="text-[#F5E09B"],
+html[data-theme="light"] footer [class*="text-[#F5E09B"] {
+  color: #8f6410 !important;
+}
+
+html[data-theme="light"] main > section:not(#hero) .text-gold-gradient,
+html[data-theme="light"] footer .text-gold-gradient {
+  background: linear-gradient(135deg, #8a5f0c 0%, #b88418 52%, #6e4a07 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+html[data-theme="light"] main > section:not(#hero) .text-lavender-gradient {
+  background: linear-gradient(135deg, #2c1854 0%, #5b3f96 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+html[data-theme="light"] main > section:not(#hero) .glass-card {
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid rgba(124, 96, 178, 0.16);
+  box-shadow: 0 18px 42px -18px rgba(45, 24, 90, 0.14);
+}
+
+html[data-theme="light"] main > section:not(#hero) .glass-card-gold {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 253, 246, 0.95) 0%,
+    rgba(250, 244, 228, 0.9) 100%
+  );
+  border: 1px solid rgba(184, 138, 34, 0.34);
+  box-shadow: 0 20px 48px -18px rgba(154, 111, 20, 0.18);
+}
+
+html[data-theme="light"] main > section:not(#hero) [class*="bg-[#120826"],
+html[data-theme="light"] main > section:not(#hero) [class*="bg-[#0F0621"],
+html[data-theme="light"] main > section:not(#hero) [class*="bg-[#0E0620"],
+html[data-theme="light"] main > section:not(#hero) [class*="bg-[#231147"],
+html[data-theme="light"] main > section:not(#hero) [class*="bg-[#1A0C38"],
+html[data-theme="light"] main > section:not(#hero) [class*="bg-[#1B0D38"] {
+  background-color: rgba(244, 240, 252, 0.92) !important;
+  border-color: rgba(124, 96, 178, 0.18) !important;
+}
+
+html[data-theme="light"] main > section:not(#hero) input,
+html[data-theme="light"] main > section:not(#hero) select {
+  background-color: #ffffff !important;
+  color: #1c1036 !important;
+  border-color: rgba(124, 96, 178, 0.28) !important;
+}
+
+html[data-theme="light"] main > section:not(#hero) option {
+  background-color: #ffffff !important;
+  color: #1c1036 !important;
+}
+
+html[data-theme="light"] main > section:not(#hero) [class*="border-white/"] {
+  border-color: rgba(124, 96, 178, 0.16) !important;
+}
+
+html[data-theme="light"] footer {
+  background-color: #ede7f8 !important;
+  border-color: rgba(124, 96, 178, 0.2) !important;
+}
+
+/* Luxury Instant-Register Emerald-Gold Button */
+.btn-register-luxury {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #0f3d32 0%, #10b981 52%, #0c6b50 100%);
+  color: #ffffff;
+  border: 1px solid rgba(245, 224, 155, 0.55);
+  box-shadow:
+    0 12px 32px -8px rgba(16, 185, 129, 0.55),
+    inset 0 1px 1px rgba(255, 255, 255, 0.45);
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, filter 0.25s ease;
+}
+
+.btn-register-luxury:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 18px 40px -6px rgba(16, 185, 129, 0.7),
+    0 0 22px rgba(245, 224, 155, 0.35);
+  filter: brightness(1.06);
+}
+
+.btn-register-luxury::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 55%;
+  background: linear-gradient(
+    110deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.32) 50%,
+    transparent 100%
+  );
+  transform: translateX(220%) skewX(-22deg);
+  animation: liquidGoldShimmer 4.8s ease-in-out infinite;
+  pointer-events: none;
+}
+
 .btn-gold:hover {
   transform: translateY(-2px);
   box-shadow:

@@ -2,6 +2,7 @@ import { useRef, useState, useEffect } from 'react';
 import { motion, useScroll, useTransform, AnimatePresence } from 'framer-motion';
 import { Check, X, Sparkles, Coffee, Leaf, ShieldCheck, Video, Eye } from 'lucide-react';
 import { TiltCard } from './TiltCard';
+import { useApp } from '../context/AppContext';
 
 interface ProductPreviewItem {
   name: string;
@@ -89,6 +90,7 @@ const LIFESTYLE_PRODUCTS: ProductPreviewItem[] = [
 ];
 
 export function TransformationSection() {
+  const { t } = useApp();
   const [selectedProduct, setSelectedProduct] = useState<ProductPreviewItem | null>(null);
   const graphRef = useRef<HTMLDivElement | null>(null);
 
@@ -120,14 +122,16 @@ export function TransformationSection() {
         >
           <span className="inline-flex items-center gap-2 rounded-full border border-[#D4AF37]/30 bg-[#231147]/70 px-4 py-1 text-xs font-bold text-[#F5E09B]">
             <Sparkles className="h-3.5 w-3.5" />
-            المرحلة 02 • نقطة التحول
+            {t.idea.badge}
           </span>
           <h2 className="font-display mt-3.5 text-2xl leading-[1.3] font-black text-white sm:mt-4 sm:text-4xl lg:text-5xl">
-            وداعاً <span className="text-[#9B8CC4]">للإرهاق الإعلاني</span>.. أهلاً{' '}
-            <span className="text-gold-gradient">ببناء الأصول الرقمية</span>
+            {t.idea.h2Start}
+            <span className="text-[#9B8CC4]">{t.idea.h2Muted}</span>
+            {t.idea.h2Mid}
+            <span className="text-gold-gradient">{t.idea.h2Gold}</span>
           </h2>
           <p className="mt-4 text-base text-[#D8CEF2]/80 sm:text-lg">
-            كيف يتحول تأثيرك اليومي من دخل مؤقت مرتبط بمنشور واحد إلى مشروع تجاري ينمو معك؟
+            {t.idea.subtitle}
           </p>
         </motion.div>
 
@@ -143,15 +147,15 @@ export function TransformationSection() {
                 <div className="flex items-center gap-4 text-xs font-bold sm:text-sm">
                   <span className="inline-flex items-center gap-2 text-[#F5E09B]">
                     <span className="h-2.5 w-6 rounded-full bg-gradient-to-l from-[#10B981] to-[#F5E09B]" />
-                    نموذج الأصول الرقمية (SMIP)
+                    {t.idea.legendSmip}
                   </span>
                   <span className="inline-flex items-center gap-2 text-[#9B8CC4]">
                     <span className="h-2 w-6 rounded-full bg-[#9B8CC4]/45" />
-                    الإعلان التقليدي
+                    {t.idea.legendAd}
                   </span>
                 </div>
                 <span className="rounded-full bg-white/5 px-3 py-1 text-[11px] text-[#D8CEF2]/70">
-                  يتفاعل تلقائياً مع السكرول
+                  {t.idea.scrollInteractive}
                 </span>
               </div>
 
@@ -160,7 +164,7 @@ export function TransformationSection() {
                 <div className="flex justify-start">
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-[#10B981]/45 bg-[#10B981]/15 px-3 py-1 text-xs font-extrabold text-[#34D399] shadow-[0_0_18px_rgba(16,185,129,0.25)] backdrop-blur-md sm:px-3.5 sm:py-1.5 sm:text-sm">
                     <span className="h-2 w-2 rounded-full bg-[#10B981]" />
-                    نمو مستدام ومتراكم ↑
+                    {t.idea.badgeTop}
                   </span>
                 </div>
 
@@ -223,7 +227,7 @@ export function TransformationSection() {
                 <div className="flex justify-end">
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D8CEF2]/30 bg-[#1B0D38]/90 px-3 py-1 text-xs font-bold text-[#EFE9FA] shadow-[0_6px_18px_rgba(0,0,0,0.45)] backdrop-blur-md sm:px-3.5 sm:py-1.5 sm:text-sm">
                     <span className="h-2 w-2 rounded-full bg-[#9B8CC4]" />
-                    منشور واحد ثم يتوقف الدخل
+                    {t.idea.badgeBottom}
                   </span>
                 </div>
               </div>
@@ -234,20 +238,20 @@ export function TransformationSection() {
               <div className="rounded-2xl border border-white/10 bg-[#120826]/75 p-5">
                 <div className="flex items-center gap-2 text-sm font-bold text-[#9B8CC4]">
                   <X className="h-4 w-4 text-rose-400" />
-                  <span>الإرهاق الإعلاني (النموذج التقليدي)</span>
+                  <span>{t.idea.adTitle}</span>
                 </div>
                 <p className="mt-2 text-sm leading-relaxed text-[#D8CEF2]/75">
-                  منشور واحد، دفعة واحدة، عقود معقدة، ويتوقف الدخل فور انتهاء الحملة الإعلانية لتبدأ البحث عن المعلن التالي من الصفر.
+                  {t.idea.adBody}
                 </p>
               </div>
 
               <div className="rounded-2xl border border-[#10B981]/35 bg-gradient-to-br from-[#10B981]/12 via-[#231147]/70 to-[#120826]/85 p-5 shadow-[0_0_32px_rgba(16,185,129,0.12)]">
                 <div className="flex items-center gap-2 text-sm font-extrabold text-[#F5E09B]">
                   <Check className="h-4 w-4 text-[#10B981]" />
-                  <span>نموذج الأصول الرقمية (SMIP)</span>
+                  <span>{t.idea.smipTitle}</span>
                 </div>
                 <p className="mt-2 text-sm leading-relaxed text-[#EFE9FA]">
-                  نمو مستمر ومتراكم؛ أنت تملك قاعدة الزبائن، وتبني دخلاً مستداماً يتكرر مع كل إعادة طلب للمنتجات اليومية.
+                  {t.idea.smipBody}
                 </p>
               </div>
             </div>
@@ -260,18 +264,19 @@ export function TransformationSection() {
             <div>
               <div className="inline-flex items-center gap-2 text-xs font-bold text-[#10B981] sm:text-sm">
                 <Coffee className="h-4 w-4" />
-                <span>فلسفة البرنامج الجوهرية</span>
+                <span>{t.idea.philBadge}</span>
               </div>
               <h3 className="font-display mt-2 text-2xl font-black text-white sm:text-3xl">
-                لا تبع منتجات.. <span className="text-gold-gradient">فقط شارك أسلوب حياتك</span>
+                {t.idea.philTitleStart}
+                <span className="text-gold-gradient">{t.idea.philTitleGold}</span>
               </h3>
               <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#D8CEF2]/80 sm:text-base">
-                منتجات استهلاكية يومية عالية الجودة (قهوة، عناية بالبشرة، مكملات طبيعية) تندمج بعفوية في روتينك دون تغيير محتواك أو الضغط على متابعيك.
+                {t.idea.philBody}
               </p>
             </div>
             <div className="inline-flex items-center gap-2 rounded-full border border-[#D8CEF2]/15 bg-white/5 px-4 py-2 text-xs text-[#D8CEF2]">
               <Leaf className="h-4 w-4 text-[#10B981]" />
-              <span>منتجات يومية تُطلب وتُعاد تلقائياً</span>
+              <span>{t.idea.philPill}</span>
             </div>
           </div>
 
@@ -309,21 +314,17 @@ export function TransformationSection() {
               <div className="md:col-span-8 lg:col-span-9">
                 <span className="inline-flex items-center gap-2 rounded-full bg-[#D4AF37]/15 px-3.5 py-1 text-xs font-extrabold text-[#F5E09B]">
                   <Sparkles className="h-3.5 w-3.5" />
-                  المكوّن الملكي الأساسي لمنتجات DXN
+                  {t.idea.reishiBadge}
                 </span>
                 <h4 className="font-display mt-3 text-2xl font-black text-white sm:text-3xl">
-                  الفطر الريشي الأحمر{' '}
-                  <span className="text-gold-gradient">(الجانوديرما)</span>
+                  {t.idea.reishiTitleStart}
+                  <span className="text-gold-gradient">{t.idea.reishiTitleGold}</span>
                 </h4>
                 <p className="mt-2.5 text-sm leading-relaxed text-[#EFE9FA]/85 sm:text-base">
-                  تمتلك شركة <strong className="text-white">DXN</strong> منظومة إنتاج عالمية متكاملة للفطر الريشي الأحمر من الاستزراع العضوي والتصنيع والتعبئة حتى التوزيع في أكثر من 180 دولة — وهو الأساس الطبيعي الذي يميّز قهوة لينجزي، ومنتجات العناية بالبشرة، والمكملات اليومية (إلى جانب عرف الأسد، الكورديسيبس، والسبيرولينا).
+                  {t.idea.reishiBody}
                 </p>
                 <div className="mt-4 flex flex-wrap gap-2 text-xs font-bold">
-                  {[
-                    'استزراع وإنتاج متكامل 100%',
-                    'مكوّنات طبيعية معتمدة عالمياً',
-                    'يدخل في القهوة والعناية والمكملات',
-                  ].map((tag) => (
+                  {t.idea.reishiTags.map((tag) => (
                     <span
                       key={tag}
                       className="rounded-full border border-[#D4AF37]/30 bg-[#120826]/75 px-3.5 py-1.5 text-[#F5E09B]"
@@ -392,20 +393,21 @@ export function TransformationSection() {
           <div className="flex items-center justify-between border-b border-white/10 px-6 py-5">
             <div>
               <h3 className="font-display text-xl font-extrabold text-white sm:text-2xl">
-                مقارنة سريعة: لماذا يختار صنّاع المحتوى <span className="text-gold-gradient">SMIP</span>؟
+                {t.idea.compareTitleStart}
+                <span className="text-gold-gradient">SMIP</span>؟
               </h3>
             </div>
             <ShieldCheck className="hidden h-6 w-6 text-[#D4AF37] sm:block" />
           </div>
 
-          {/* Mobile-Native Stacked Comparison Cards (zero horizontal scroll on phones) */}
+          {/* Mobile-Native Stacked Comparison Cards */}
           <div className="divide-y divide-white/10 md:hidden">
-            {COMPARISON_ROWS.map((row) => (
+            {t.idea.compareRows.map((row) => (
               <div key={row.feature} className="space-y-2.5 p-4">
                 <div className="font-display text-sm font-black text-white">{row.feature}</div>
                 <div className="rounded-xl border border-[#D4AF37]/30 bg-[#D4AF37]/10 p-3 text-xs font-semibold text-[#F5E09B]">
                   <div className="mb-1 text-[10px] font-bold text-[#10B981]">
-                    برنامج مؤثرين DXN (SMIP)
+                    {t.idea.compareCol2}
                   </div>
                   <span className="inline-flex items-start gap-1.5">
                     <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#10B981]" />
@@ -415,13 +417,13 @@ export function TransformationSection() {
                 <div className="grid grid-cols-2 gap-2 text-[11px]">
                   <div className="rounded-xl border border-white/8 bg-[#120826]/70 p-2.5 text-[#D8CEF2]/80">
                     <div className="mb-1 text-[10px] font-bold text-[#9B8CC4]">
-                      التجارة الإلكترونية
+                      {t.idea.compareCol3}
                     </div>
                     {row.ecom}
                   </div>
                   <div className="rounded-xl border border-white/8 bg-[#120826]/70 p-2.5 text-[#D8CEF2]/75">
                     <div className="mb-1 text-[10px] font-bold text-[#9B8CC4]">
-                      الإعلانات التقليدية
+                      {t.idea.compareCol4}
                     </div>
                     {row.ads}
                   </div>
@@ -432,19 +434,19 @@ export function TransformationSection() {
 
           {/* Desktop & Tablet Comparison Table */}
           <div className="hidden overflow-x-auto md:block">
-            <table className="w-full min-w-[660px] text-right text-sm">
+            <table className="w-full min-w-[660px] text-start text-sm">
               <thead>
                 <tr className="border-b border-white/10 bg-[#1A0C38]/75 text-xs font-bold text-[#D8CEF2]">
-                  <th className="px-6 py-4">معيار المقارنة</th>
+                  <th className="px-6 py-4">{t.idea.compareCol1}</th>
                   <th className="bg-[#D4AF37]/12 px-6 py-4 text-[#F5E09B]">
-                    برنامج مؤثرين DXN (SMIP)
+                    {t.idea.compareCol2}
                   </th>
-                  <th className="px-6 py-4">التجارة الإلكترونية العادية</th>
-                  <th className="px-6 py-4">الإعلانات التقليدية</th>
+                  <th className="px-6 py-4">{t.idea.compareCol3}</th>
+                  <th className="px-6 py-4">{t.idea.compareCol4}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/8">
-                {COMPARISON_ROWS.map((row) => (
+                {t.idea.compareRows.map((row) => (
                   <tr key={row.feature} className="transition-colors hover:bg-white/[0.025]">
                     <td className="px-6 py-4 font-bold text-white">{row.feature}</td>
                     <td className="bg-[#D4AF37]/[0.06] px-6 py-4 font-semibold text-[#F5E09B]">

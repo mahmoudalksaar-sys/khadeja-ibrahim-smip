@@ -1,4 +1,5 @@
 import { useState, useCallback } from 'react';
+import { AppProvider } from './context/AppContext';
 import { ConstellationBackdrop } from './components/ConstellationBackdrop';
 import { ScrollGoldenPath } from './components/ScrollGoldenPath';
 import { Preloader } from './components/Preloader';
@@ -29,30 +30,32 @@ export function App() {
   }, []);
 
   return (
-    <div className="relative min-h-screen overflow-x-clip text-[#F4F0FC]">
-      <LuxuryCursor />
-      <Preloader progress={loadProgress} done={loaded} />
-      <ConstellationBackdrop />
-      <ScrollGoldenPath />
-      <Navbar />
+    <AppProvider>
+      <div className="relative min-h-screen overflow-x-clip text-[#F4F0FC]">
+        <LuxuryCursor />
+        <Preloader progress={loadProgress} done={loaded} />
+        <ConstellationBackdrop />
+        <ScrollGoldenPath />
+        <Navbar />
 
-      <main className="relative z-10">
-        <ScrollytellingHero
-          onLoadProgress={handleLoadProgress}
-          onLoadComplete={handleLoadComplete}
-        />
-        <TransformationSection />
-        <ProgramBentoSection />
-        <StoreShowcaseSection />
-        <JourneyNodesSection />
-        <EarningsSimulatorSection />
-        <RoadmapAndCasesSection />
-        <FaqAndApplySection />
-      </main>
+        <main className="relative z-10">
+          <ScrollytellingHero
+            onLoadProgress={handleLoadProgress}
+            onLoadComplete={handleLoadComplete}
+          />
+          <TransformationSection />
+          <ProgramBentoSection />
+          <StoreShowcaseSection />
+          <JourneyNodesSection />
+          <EarningsSimulatorSection />
+          <RoadmapAndCasesSection />
+          <FaqAndApplySection />
+        </main>
 
-      <FloatingWhatsApp />
-      <ScrollToTopRing />
-    </div>
+        <FloatingWhatsApp />
+        <ScrollToTopRing />
+      </div>
+    </AppProvider>
   );
 }
 

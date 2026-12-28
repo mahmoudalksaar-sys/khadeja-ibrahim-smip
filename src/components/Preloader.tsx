@@ -1,43 +1,49 @@
 import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { BRAND_CONFIG } from '../config';
+import { useApp } from '../context/AppContext';
 
 interface PreloaderProps {
   progress: number;
   done: boolean;
 }
 
-const GREETINGS = [
-  { text: 'مرحباً', lang: 'AR', final: false },
-  { text: 'Hello', lang: 'EN', final: false },
-  { text: 'Merhaba', lang: 'TR', final: false },
-  { text: 'Bonjour', lang: 'FR', final: false },
-  { text: 'Hola', lang: 'ES', final: false },
-  { text: 'Ciao', lang: 'IT', final: false },
-  { text: 'Hallo', lang: 'DE', final: false },
-  { text: 'こんにちは', lang: 'JP', final: false },
-  { text: 'أهلاً بك', lang: 'AR', final: true },
+const BASE_GREETINGS = [
+  { text: 'مرحباً', lang: 'AR' },
+  { text: 'Hello', lang: 'EN' },
+  { text: 'Merhaba', lang: 'TR' },
+  { text: 'Bonjour', lang: 'FR' },
+  { text: 'Hola', lang: 'ES' },
+  { text: 'Ciao', lang: 'IT' },
+  { text: 'Hallo', lang: 'DE' },
+  { text: 'こんにちは', lang: 'JP' },
 ];
 
 export function Preloader({ progress, done }: PreloaderProps) {
+  const { t } = useApp();
   const [index, setIndex] = useState(0);
   const [sequenceFinished, setSequenceFinished] = useState(false);
 
+  const greetings = [
+    ...BASE_GREETINGS.map((g) => ({ ...g, final: false })),
+    { text: t.preloader.finalWord, lang: 'FINAL', final: true },
+  ];
+
   useEffect(() => {
-    if (index < GREETINGS.length - 1) {
+    if (index < greetings.length - 1) {
       // Fast, rhythmic Awwwards pacing (first word slightly longer, middle words snappy)
       const delay = index === 0 ? 320 : 155;
       const timer = window.setTimeout(() => setIndex((i) => i + 1), delay);
       return () => window.clearTimeout(timer);
     }
 
-    // Hold final Arabic "أهلاً بك" for a graceful beat before lifting the curtain
+    // Hold final greeting for a graceful beat before lifting the curtain
     const finalTimer = window.setTimeout(() => setSequenceFinished(true), 780);
     return () => window.clearTimeout(finalTimer);
-  }, [index]);
+  }, [index, greetings.length]);
 
   const shouldHide = sequenceFinished && done;
-  const current = GREETINGS[index];
+  const current = greetings[index] ?? greetings[greetings.length - 1];
 
   return (
     <AnimatePresence>
@@ -100,7 +106,7 @@ export function Preloader({ progress, done }: PreloaderProps) {
                   transition={{ duration: 0.3 }}
                   className="text-xs font-semibold text-[#D8CEF2]/85 sm:text-sm"
                 >
-                  {BRAND_CONFIG.ownerNameAr} • مبادرة ريادة الأعمال DXN SMIP
+                  {t.preloader.subtitle}
                 </motion.p>
               )}
             </div>
