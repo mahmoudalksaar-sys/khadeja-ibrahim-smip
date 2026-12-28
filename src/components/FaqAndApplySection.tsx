@@ -14,10 +14,51 @@ import {
   ExternalLink,
   Video,
   Clock,
+  Calendar,
+  Globe,
 } from 'lucide-react';
 import { BRAND_CONFIG, buildWhatsAppUrl } from '../config';
 import { DxnOfficialLogo } from './DxnOfficialLogo';
 import { useApp } from '../context/AppContext';
+
+function getDefaultTomorrowIso(): string {
+  const d = new Date();
+  d.setDate(d.getDate() + 1);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function getTodayIso(): string {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function getDetectedTimezone(): string {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+  } catch {
+    return '';
+  }
+}
+
+function formatHourDisplay(hhmm: string, lang: 'ar' | 'en' | 'tr'): string {
+  const [hStr, mStr] = hhmm.split(':');
+  const h = Number(hStr);
+  const m = mStr || '00';
+  if (Number.isNaN(h)) return hhmm;
+  if (lang === 'tr') return `${String(h).padStart(2, '0')}:${m}`;
+  const isPm = h >= 12;
+  const h12 = h % 12 === 0 ? 12 : h % 12;
+  if (lang === 'ar') return `${h12}:${m} ${isPm ? 'مساءً' : 'صباحاً'}`;
+  return `${h12}:${m} ${isPm ? 'PM' : 'AM'}`;
+}
+
+const QUICK_HOURS = ['11:00', '14:00', '18:00', '20:00', '21:30'];
 
 export function FaqAndApplySection() {
   const { t, lang, isRtl } = useApp();
@@ -28,18 +69,28 @@ export function FaqAndApplySection() {
   const [accountUrl, setAccountUrl] = useState('');
   const [niche, setNiche] = useState<string>(t.apply.niches[0]);
   const [followersTier, setFollowersTier] = useState<string>(t.apply.tiers[1]);
-  const [meetTime, setMeetTime] = useState<string>(t.apply.meetTimes[2]);
+  const [meetDate, setMeetDate] = useState<string>(() => getDefaultTomorrowIso());
+  const [meetHour, setMeetHour] = useState<string>('20:00');
+  const detectedTz = getDetectedTimezone();
+  const autoTzOption = detectedTz ? `${t.apply.meetTzAutoPrefix} (${detectedTz})` : '';
+  const [meetTimezone, setMeetTimezone] = useState<string>(
+    () => (detectedTz ? `${t.apply.meetTzAutoPrefix} (${detectedTz})` : t.apply.meetTzOptions[0]),
+  );
   const [sendChannel, setSendChannel] = useState<'email' | 'whatsapp'>('email');
   const [sending, setSending] = useState(false);
   const [statusMessage, setStatusMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [copied, setCopied] = useState(false);
 
+  const todayIso = getTodayIso();
+
   useEffect(() => {
     setCountry(t.apply.countries[0]);
     setNiche(t.apply.niches[0]);
     setFollowersTier(t.apply.tiers[1]);
-    setMeetTime(t.apply.meetTimes[2]);
-  }, [lang, t.apply.countries, t.apply.niches, t.apply.tiers, t.apply.meetTimes]);
+    setMeetTimezone(
+      detectedTz ? `${t.apply.meetTzAutoPrefix} (${detectedTz})` : t.apply.meetTzOptions[0],
+    );
+  }, [lang, detectedTz, t.apply.countries, t.apply.niches, t.apply.tiers, t.apply.meetTzAutoPrefix, t.apply.meetTzOptions]);
 
   const handleShare = async () => {
     const shareData = {
@@ -66,6 +117,9 @@ export function FaqAndApplySection() {
     }
   };
 
+  const formattedHour = formatHourDisplay(meetHour, lang);
+  const formattedSchedule = `${meetDate} • ${formattedHour} (${meetTimezone})`;
+
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setStatusMessage(null);
@@ -82,7 +136,9 @@ export function FaqAndApplySection() {
               `• Main Account: ${accountUrl.trim()}`,
               `• Content Niche: ${niche}`,
               `• Approx. Followers: ${followersTier}`,
-              `• Preferred Google Meet Time: ${meetTime}`,
+              `• Preferred Google Meet Date: ${meetDate}`,
+              `• Preferred Time: ${formattedHour}`,
+              `• Timezone: ${meetTimezone}`,
             ].join('\n')
           : lang === 'tr'
             ? [
@@ -94,7 +150,9 @@ export function FaqAndApplySection() {
                 `• Ana Hesap Linki: ${accountUrl.trim()}`,
                 `• İçerik Alanı: ${niche}`,
                 `• Takipçi Sayısı: ${followersTier}`,
-                `• Tercih Edilen Google Meet Saati: ${meetTime}`,
+                `• Tercih Edilen Tarih: ${meetDate}`,
+                `• Tercih Edilen Saat: ${formattedHour}`,
+                `• Saat Dilimi: ${meetTimezone}`,
               ].join('\n')
             : [
                 'السلام عليكم أستاذة خديجة إبراهيم،',
@@ -105,7 +163,9 @@ export function FaqAndApplySection() {
                 `• رابط الحساب الرئيسي: ${accountUrl.trim()}`,
                 `• مجال المحتوى: ${niche}`,
                 `• عدد المتابعين التقريبي: ${followersTier}`,
-                `• الفترة المفضلة للقاء Google Meet: ${meetTime}`,
+                `• التاريخ المناسب للقاء Google Meet: ${meetDate}`,
+                `• الساعة المناسبة: ${formattedHour}`,
+                `• التوقيت المحلي: ${meetTimezone}`,
                 '',
                 'أتطلع لتوجيهك الكريم لبدء الرحلة.',
               ].join('\n');
@@ -131,7 +191,10 @@ export function FaqAndApplySection() {
           accountUrl: accountUrl.trim(),
           niche,
           followers: followersTier,
-          meetTime,
+          meetDate,
+          meetHour: formattedHour,
+          meetTimezone,
+          meetTime: formattedSchedule,
           lang,
         }),
       });
@@ -403,24 +466,6 @@ export function FaqAndApplySection() {
                     </div>
                   </div>
 
-                  {sendChannel === 'email' && (
-                    <div>
-                      <label htmlFor="applicantEmail" className="mb-1.5 block text-xs font-bold text-[#EFE9FA]">
-                        {t.apply.emailLabel}
-                      </label>
-                      <input
-                        id="applicantEmail"
-                        type="email"
-                        required
-                        dir="ltr"
-                        value={applicantEmail}
-                        onChange={(e) => setApplicantEmail(e.target.value)}
-                        placeholder={t.apply.emailPlaceholder}
-                        className="w-full rounded-xl border border-[#D8CEF2]/20 bg-[#120826]/85 px-4 py-3 text-left text-sm text-white placeholder-[#9B8CC4]/60 outline-none transition-all focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/25"
-                      />
-                    </div>
-                  )}
-
                   <div>
                     <label htmlFor="accountUrl" className="mb-1.5 block text-xs font-bold text-[#EFE9FA]">
                       {t.apply.accountLabel}
@@ -475,46 +520,117 @@ export function FaqAndApplySection() {
                     </div>
                   </div>
 
-                  {/* Preferred Google Meet Time Slot */}
-                  <div>
-                    <div className="mb-2 flex items-center gap-1.5 text-xs font-bold text-[#EFE9FA]">
-                      <Clock className="h-3.5 w-3.5 text-[#F5E09B]" />
+                  {/* Preferred Google Meet Date, Exact Time & Local Timezone */}
+                  <div className="rounded-2xl border border-[#D4AF37]/30 bg-[#120826]/65 p-4">
+                    <div className="mb-3 flex items-center gap-1.5 text-xs font-extrabold text-[#F5E09B]">
+                      <Clock className="h-3.5 w-3.5 text-[#34D399]" />
                       <span>{t.apply.meetTimeLabel}</span>
                     </div>
-                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-                      {t.apply.meetTimes.map((slot) => {
-                        const active = meetTime === slot;
+
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      <div>
+                        <label
+                          htmlFor="meetDate"
+                          className="mb-1 flex items-center gap-1.5 text-[11px] font-bold text-[#EFE9FA]"
+                        >
+                          <Calendar className="h-3.5 w-3.5 text-[#F5E09B]" />
+                          <span>{t.apply.meetDateLabel}</span>
+                        </label>
+                        <input
+                          id="meetDate"
+                          type="date"
+                          required
+                          min={todayIso}
+                          dir="ltr"
+                          value={meetDate}
+                          onChange={(e) => setMeetDate(e.target.value)}
+                          className="w-full rounded-xl border border-[#D8CEF2]/20 bg-[#1B0D38]/90 px-3.5 py-2.5 text-sm text-white outline-none transition-all focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/25"
+                        />
+                      </div>
+
+                      <div>
+                        <label
+                          htmlFor="meetHour"
+                          className="mb-1 flex items-center gap-1.5 text-[11px] font-bold text-[#EFE9FA]"
+                        >
+                          <Clock className="h-3.5 w-3.5 text-[#F5E09B]" />
+                          <span>{t.apply.meetHourLabel}</span>
+                        </label>
+                        <input
+                          id="meetHour"
+                          type="time"
+                          required
+                          dir="ltr"
+                          value={meetHour}
+                          onChange={(e) => setMeetHour(e.target.value)}
+                          className="w-full rounded-xl border border-[#D8CEF2]/20 bg-[#1B0D38]/90 px-3.5 py-2.5 text-sm text-white outline-none transition-all focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/25"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Quick 1-Tap Popular Hours */}
+                    <div className="mt-2.5 flex flex-wrap gap-1.5">
+                      {QUICK_HOURS.map((hr) => {
+                        const active = meetHour === hr;
                         return (
                           <button
-                            key={slot}
+                            key={hr}
                             type="button"
-                            onClick={() => setMeetTime(slot)}
-                            className={`cursor-pointer rounded-xl border px-3 py-2.5 text-xs font-bold transition-all ${
+                            onClick={() => setMeetHour(hr)}
+                            className={`cursor-pointer rounded-lg border px-2.5 py-1 text-[11px] font-bold transition-all ${
                               active
-                                ? 'border-[#F5E09B] bg-[#D4AF37]/25 text-[#F5E09B] shadow-[0_0_14px_rgba(212,175,55,0.28)]'
+                                ? 'border-[#F5E09B] bg-[#D4AF37]/25 text-[#F5E09B]'
                                 : 'border-white/12 bg-[#120826]/70 text-[#D8CEF2]/80 hover:border-[#D4AF37]/40'
                             }`}
                           >
-                            {slot}
+                            {formatHourDisplay(hr, lang)}
                           </button>
                         );
                       })}
                     </div>
+
+                    {/* Local Timezone Selector */}
+                    <div className="mt-3">
+                      <label
+                        htmlFor="meetTimezone"
+                        className="mb-1 flex items-center gap-1.5 text-[11px] font-bold text-[#EFE9FA]"
+                      >
+                        <Globe className="h-3.5 w-3.5 text-[#34D399]" />
+                        <span>{t.apply.meetTzLabel}</span>
+                      </label>
+                      <select
+                        id="meetTimezone"
+                        value={meetTimezone}
+                        onChange={(e) => setMeetTimezone(e.target.value)}
+                        className="w-full rounded-xl border border-[#D8CEF2]/20 bg-[#1B0D38]/95 px-3.5 py-2.5 text-xs font-semibold text-white outline-none transition-all focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/25 sm:text-sm"
+                      >
+                        {autoTzOption && (
+                          <option value={autoTzOption} className="bg-[#120826]">
+                            {autoTzOption}
+                          </option>
+                        )}
+                        {t.apply.meetTzOptions.map((tz) => (
+                          <option key={tz} value={tz} className="bg-[#120826]">
+                            {tz}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
                   </div>
 
                   {/* Delivery Channel Selector: Email (In-Site) OR WhatsApp */}
-                  <div>
-                    <div className="mb-2 text-xs font-bold text-[#EFE9FA]">
+                  <div className="rounded-2xl border border-[#D4AF37]/28 bg-[#120826]/65 p-4">
+                    <div className="font-display mb-2.5 text-xs font-extrabold text-[#F5E09B] sm:text-sm">
                       {t.apply.sendMethodLabel}
                     </div>
                     <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                       <button
                         type="button"
                         onClick={() => setSendChannel('email')}
-                        className={`flex cursor-pointer items-center justify-center gap-2 rounded-2xl border px-4 py-3 text-xs font-extrabold transition-all sm:text-sm ${
+                        className={`font-display flex cursor-pointer items-center justify-center gap-2 rounded-2xl border px-4 py-3 text-xs font-extrabold transition-all sm:text-sm ${
                           sendChannel === 'email'
                             ? 'border-[#F5E09B] bg-[#D4AF37]/25 text-[#F5E09B] shadow-[0_0_18px_rgba(212,175,55,0.28)]'
-                            : 'border-white/12 bg-[#120826]/70 text-[#D8CEF2]/80 hover:border-[#D4AF37]/40'
+                            : 'border-white/12 bg-[#120826]/70 text-[#D8CEF2]/85 hover:border-[#D4AF37]/40'
                         }`}
                       >
                         <Mail className="h-4 w-4" />
@@ -524,16 +640,47 @@ export function FaqAndApplySection() {
                       <button
                         type="button"
                         onClick={() => setSendChannel('whatsapp')}
-                        className={`flex cursor-pointer items-center justify-center gap-2 rounded-2xl border px-4 py-3 text-xs font-extrabold transition-all sm:text-sm ${
+                        className={`font-display flex cursor-pointer items-center justify-center gap-2 rounded-2xl border px-4 py-3 text-xs font-extrabold transition-all sm:text-sm ${
                           sendChannel === 'whatsapp'
                             ? 'border-[#10B981] bg-[#10B981]/20 text-[#10B981] shadow-[0_0_18px_rgba(16,185,129,0.28)]'
-                            : 'border-white/12 bg-[#120826]/70 text-[#D8CEF2]/80 hover:border-[#10B981]/40'
+                            : 'border-white/12 bg-[#120826]/70 text-[#D8CEF2]/85 hover:border-[#10B981]/40'
                         }`}
                       >
                         <MessageCircle className="h-4 w-4" />
                         <span>{t.apply.sendViaWhatsapp}</span>
                       </button>
                     </div>
+
+                    {/* Email Input Appears Smoothly Below the Channel Buttons */}
+                    <AnimatePresence initial={false}>
+                      {sendChannel === 'email' && (
+                        <motion.div
+                          initial={{ opacity: 0, height: 0, marginTop: 0 }}
+                          animate={{ opacity: 1, height: 'auto', marginTop: 14 }}
+                          exit={{ opacity: 0, height: 0, marginTop: 0 }}
+                          transition={{ duration: 0.25 }}
+                          className="overflow-hidden"
+                        >
+                          <label
+                            htmlFor="applicantEmail"
+                            className="font-display mb-1.5 flex items-center gap-1.5 text-xs font-bold text-[#EFE9FA] sm:text-[13px]"
+                          >
+                            <Mail className="h-3.5 w-3.5 text-[#F5E09B]" />
+                            <span>{t.apply.emailLabel}</span>
+                          </label>
+                          <input
+                            id="applicantEmail"
+                            type="email"
+                            required
+                            dir="ltr"
+                            value={applicantEmail}
+                            onChange={(e) => setApplicantEmail(e.target.value)}
+                            placeholder={t.apply.emailPlaceholder}
+                            className="w-full rounded-xl border border-[#D4AF37]/35 bg-[#1B0D38]/90 px-4 py-3 text-left text-sm font-medium text-white placeholder-[#B9AAD9]/65 outline-none transition-all focus:border-[#F5E09B] focus:ring-2 focus:ring-[#D4AF37]/30"
+                          />
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
                   </div>
 
                   <p className="text-[11px] leading-relaxed text-[#D8CEF2]/70">

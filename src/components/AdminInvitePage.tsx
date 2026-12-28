@@ -44,6 +44,7 @@ export function AdminInvitePage() {
     if (params.get('email')) setCreatorEmail(params.get('email') || '');
     if (params.get('date')) setMeetDate(params.get('date') || '');
     if (params.get('time')) setMeetTime(params.get('time') || '');
+    if (params.get('tz')) setTimezone(params.get('tz') || '');
 
     const qLang = params.get('lang');
     if (qLang === 'en') {

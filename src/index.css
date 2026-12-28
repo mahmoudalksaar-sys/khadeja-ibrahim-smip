@@ -286,11 +286,17 @@ html[data-theme="light"] main > section:not(#hero) [class*="bg-[#1B0D38"] {
   border-color: rgba(124, 96, 178, 0.22) !important;
 }
 
+input[type="date"],
+input[type="time"] {
+  color-scheme: dark;
+}
+
 html[data-theme="light"] main > section:not(#hero) input,
 html[data-theme="light"] main > section:not(#hero) select {
   background-color: #ffffff !important;
   color: #1a0d33 !important;
   border-color: rgba(124, 96, 178, 0.32) !important;
+  color-scheme: light;
 }
 
 html[data-theme="light"] main > section:not(#hero) input::placeholder {

@@ -41,6 +41,9 @@ interface ContactPayload {
   accountUrl?: string;
   niche?: string;
   followers?: string;
+  meetDate?: string;
+  meetHour?: string;
+  meetTimezone?: string;
   meetTime?: string;
   lang?: 'ar' | 'en' | 'tr';
   website_hp?: string;
@@ -86,6 +89,9 @@ function buildAdminNotificationHtml(data: {
   accountUrl: string;
   niche: string;
   followers: string;
+  meetDate: string;
+  meetHour: string;
+  meetTimezone: string;
   meetTime: string;
   lang: 'ar' | 'en' | 'tr';
 }): string {
@@ -213,7 +219,7 @@ function buildAdminNotificationHtml(data: {
         </tr>
         <tr>
           <td align="center" style="padding:10px 26px 26px 26px;text-align:center;font-family:${fontStack};">
-            <a href="https://smip.khadija-ibrahim.com/invite?name=${encodeURIComponent(data.fullName)}&email=${encodeURIComponent(data.applicantEmail)}&time=${encodeURIComponent(data.meetTime)}&lang=${encodeURIComponent(data.lang)}" style="display:inline-block;padding:14px 28px;border-radius:999px;background:linear-gradient(135deg,#f5e09b,#d4af37);color:#120826;font-size:15px;font-weight:800;text-decoration:none;">
+            <a href="https://smip.khadija-ibrahim.com/invite?name=${encodeURIComponent(data.fullName)}&email=${encodeURIComponent(data.applicantEmail)}&date=${encodeURIComponent(data.meetDate)}&time=${encodeURIComponent(data.meetHour || data.meetTime)}&tz=${encodeURIComponent(data.meetTimezone)}&lang=${encodeURIComponent(data.lang)}" style="display:inline-block;padding:14px 28px;border-radius:999px;background:linear-gradient(135deg,#f5e09b,#d4af37);color:#120826;font-size:15px;font-weight:800;text-decoration:none;">
               ${isAr ? 'إرسال بطاقة دعوة Google Meet الفخمة للمؤثر ✦' : isTr ? 'VIP Google Meet Daveti Gönder ✦' : 'Send VIP Google Meet Invitation Card ✦'}
             </a>
           </td>
@@ -601,7 +607,12 @@ export default {
       const accountUrl = (payload.accountUrl || '').trim();
       const niche = (payload.niche || '').trim();
       const followers = (payload.followers || '').trim();
-      const meetTime = (payload.meetTime || '').trim();
+      const meetDate = (payload.meetDate || '').trim();
+      const meetHour = (payload.meetHour || '').trim();
+      const meetTimezone = (payload.meetTimezone || '').trim();
+      const meetTime =
+        (payload.meetTime || '').trim() ||
+        [meetDate, meetHour, meetTimezone ? `(${meetTimezone})` : ''].filter(Boolean).join(' • ');
       const lang: 'ar' | 'en' | 'tr' =
         payload.lang === 'en' || payload.lang === 'tr' ? payload.lang : 'ar';
 
@@ -633,6 +644,9 @@ export default {
         accountUrl,
         niche,
         followers,
+        meetDate,
+        meetHour,
+        meetTimezone,
         meetTime,
         lang,
       });
