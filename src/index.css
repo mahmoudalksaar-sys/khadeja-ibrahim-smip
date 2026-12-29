@@ -401,6 +401,15 @@ html[data-theme="light"] footer {
     inset 0 1px 0 rgba(245, 224, 155, 0.3);
 }
 
+/* Lighter GPU blur on mobile for silky 60fps scrolling */
+@media (max-width: 767px) {
+  .glass-card,
+  .glass-card-gold {
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+}
+
 /* Pure Translucent Frosted-Blur Glass Arabic Display Word (Zero internal stroke artifacts!) */
 .glass-word-plaque {
   background: linear-gradient(

@@ -855,6 +855,21 @@ export default {
         headers,
       });
     }
+    if (
+      url.pathname.startsWith('/assets/') ||
+      url.pathname.startsWith('/frames/') ||
+      url.pathname.startsWith('/frames-mobile/') ||
+      url.pathname.startsWith('/products/') ||
+      url.pathname === '/logo.webp'
+    ) {
+      const headers = new Headers(assetRes.headers);
+      headers.set('Cache-Control', 'public, max-age=31536000, immutable');
+      return new Response(assetRes.body, {
+        status: assetRes.status,
+        statusText: assetRes.statusText,
+        headers,
+      });
+    }
     return assetRes;
   },
 };

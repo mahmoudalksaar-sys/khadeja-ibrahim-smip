@@ -131,9 +131,10 @@ export function StoreShowcaseSection() {
               aria-label={t.store.zoomBtn}
             >
               <img
-                src="/products/store-preview.jpg"
+                src="/products/store-preview.webp"
                 alt={t.store.subtitle}
                 loading="lazy"
+                decoding="async"
                 className="h-auto w-full object-cover transition-transform duration-500 group-hover:scale-[1.015]"
               />
             </button>
@@ -207,7 +208,9 @@ export function StoreShowcaseSection() {
                 <X className="h-4 w-4" />
               </button>
               <img
-                src="/products/store-preview.jpg"
+                src="/products/store-preview.webp"
+                    loading="lazy"
+                    decoding="async"
                 alt={t.store.subtitle}
                 className="mt-1 w-full rounded-xl object-contain"
               />

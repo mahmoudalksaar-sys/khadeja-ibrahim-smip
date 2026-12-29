@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, lazy, Suspense } from 'react';
 import { AppProvider } from './context/AppContext';
 import { ConstellationBackdrop } from './components/ConstellationBackdrop';
 import { ScrollGoldenPath } from './components/ScrollGoldenPath';
@@ -7,15 +7,30 @@ import { Navbar } from './components/Navbar';
 import { ScrollytellingHero } from './components/ScrollytellingHero';
 import { TransformationSection } from './components/TransformationSection';
 import { ProgramBentoSection } from './components/ProgramBentoSection';
-import { StoreShowcaseSection } from './components/StoreShowcaseSection';
-import { JourneyNodesSection } from './components/JourneyNodesSection';
-import { EarningsSimulatorSection } from './components/EarningsSimulatorSection';
-import { RoadmapAndCasesSection } from './components/RoadmapAndCasesSection';
-import { FaqAndApplySection } from './components/FaqAndApplySection';
 import { FloatingWhatsApp } from './components/FloatingWhatsApp';
 import { ScrollToTopRing } from './components/ScrollToTopRing';
 import { LuxuryCursor } from './components/LuxuryCursor';
-import { AdminInvitePage } from './components/AdminInvitePage';
+
+const StoreShowcaseSection = lazy(() =>
+  import('./components/StoreShowcaseSection').then((m) => ({ default: m.StoreShowcaseSection })),
+);
+const JourneyNodesSection = lazy(() =>
+  import('./components/JourneyNodesSection').then((m) => ({ default: m.JourneyNodesSection })),
+);
+const EarningsSimulatorSection = lazy(() =>
+  import('./components/EarningsSimulatorSection').then((m) => ({
+    default: m.EarningsSimulatorSection,
+  })),
+);
+const RoadmapAndCasesSection = lazy(() =>
+  import('./components/RoadmapAndCasesSection').then((m) => ({ default: m.RoadmapAndCasesSection })),
+);
+const FaqAndApplySection = lazy(() =>
+  import('./components/FaqAndApplySection').then((m) => ({ default: m.FaqAndApplySection })),
+);
+const AdminInvitePage = lazy(() =>
+  import('./components/AdminInvitePage').then((m) => ({ default: m.AdminInvitePage })),
+);
 
 export function App() {
   const [loadProgress, setLoadProgress] = useState(0);
@@ -36,7 +51,11 @@ export function App() {
     (window.location.pathname === '/invite' || window.location.pathname === '/invite/');
 
   if (isInviteRoute) {
-    return <AdminInvitePage />;
+    return (
+      <Suspense fallback={<div className="min-h-screen bg-[#0B0418]" />}>
+        <AdminInvitePage />
+      </Suspense>
+    );
   }
 
   return (
@@ -55,11 +74,13 @@ export function App() {
           />
           <TransformationSection />
           <ProgramBentoSection />
-          <StoreShowcaseSection />
-          <JourneyNodesSection />
-          <EarningsSimulatorSection />
-          <RoadmapAndCasesSection />
-          <FaqAndApplySection />
+          <Suspense fallback={null}>
+            <StoreShowcaseSection />
+            <JourneyNodesSection />
+            <EarningsSimulatorSection />
+            <RoadmapAndCasesSection />
+            <FaqAndApplySection />
+          </Suspense>
         </main>
 
         <FloatingWhatsApp />

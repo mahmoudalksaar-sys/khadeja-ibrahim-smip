@@ -27,7 +27,7 @@ const PINNED_COORDS = [
 
 function frameUrl(index1Based: number, isMobile: boolean): string {
   const folder = isMobile ? '/frames-mobile' : '/frames';
-  return `${folder}/frame_${String(index1Based).padStart(3, '0')}.jpg`;
+  return `${folder}/frame_${String(index1Based).padStart(3, '0')}.webp`;
 }
 
 export function ScrollytellingHero({
@@ -47,43 +47,67 @@ export function ScrollytellingHero({
 
   useEffect(() => {
     let cancelled = false;
-    let loaded = 0;
+    const PRIORITY_FRAMES = 20;
+    let priorityLoaded = 0;
+    let completed = false;
     const isMobile = window.innerWidth < 768;
     const imgs: HTMLImageElement[] = new Array(TOTAL_FRAMES);
 
-    const handleOneDone = (idx0Based: number) => {
+    const markPriorityDone = (idx0Based: number) => {
       if (cancelled) return;
-      loaded += 1;
-      if (idx0Based <= 2 || loaded >= TOTAL_FRAMES) {
+      if (idx0Based <= 2) {
         forceRedrawRef.current = true;
       }
-      const pct = Math.round((loaded / TOTAL_FRAMES) * 100);
-      onLoadProgress(pct);
-      if (loaded >= TOTAL_FRAMES) {
-        onLoadComplete();
+      if (idx0Based < PRIORITY_FRAMES && !completed) {
+        priorityLoaded += 1;
+        const pct = Math.min(100, Math.round((priorityLoaded / PRIORITY_FRAMES) * 100));
+        onLoadProgress(pct);
+        if (priorityLoaded >= PRIORITY_FRAMES) {
+          completed = true;
+          forceRedrawRef.current = true;
+          onLoadComplete();
+        }
       }
     };
 
-    for (let i = 1; i <= TOTAL_FRAMES; i++) {
+    const loadFrame = (i: number) => {
       const idx0 = i - 1;
       const img = new Image();
       img.decoding = 'async';
+      if (i <= 3) {
+        img.fetchPriority = 'high';
+      }
       img.src = frameUrl(i, isMobile);
-      img.onload = () => handleOneDone(idx0);
-      img.onerror = () => handleOneDone(idx0);
+      img.onload = () => markPriorityDone(idx0);
+      img.onerror = () => markPriorityDone(idx0);
       imgs[idx0] = img;
+    };
+
+    // Phase 1: load first 20 WebP frames immediately for instant open
+    for (let i = 1; i <= PRIORITY_FRAMES; i++) {
+      loadFrame(i);
     }
+    // Phase 2: stream remaining frames smoothly in the background
+    const bgTimer = window.setTimeout(() => {
+      if (cancelled) return;
+      for (let i = PRIORITY_FRAMES + 1; i <= TOTAL_FRAMES; i++) {
+        loadFrame(i);
+      }
+    }, 120);
+
     imagesRef.current = imgs;
 
     const safety = window.setTimeout(() => {
-      if (!cancelled) {
+      if (!cancelled && !completed) {
+        completed = true;
         onLoadProgress(100);
         onLoadComplete();
       }
-    }, 4500);
+    }, 2800);
 
     return () => {
       cancelled = true;
+      window.clearTimeout(bgTimer);
       window.clearTimeout(safety);
     };
   }, [onLoadProgress, onLoadComplete]);

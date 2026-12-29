@@ -142,7 +142,7 @@ export function AdminInvitePage() {
         <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
             <img
-              src="/logo.jpg"
+              src="/logo.webp"
               alt={OWNER_NAME_AR}
               className="h-12 w-12 rounded-full border-2 border-[#D4AF37]/75 object-cover shadow-[0_0_24px_rgba(212,175,55,0.3)]"
             />
@@ -440,7 +440,7 @@ export function AdminInvitePage() {
                     </h2>
                   </div>
                   <img
-                    src="/logo.jpg"
+                    src="/logo.webp"
                     alt={OWNER_NAME_AR}
                     className="h-12 w-12 shrink-0 rounded-full border-2 border-[#D4AF37] object-cover"
                   />

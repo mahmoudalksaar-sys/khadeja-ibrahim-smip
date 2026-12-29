@@ -122,9 +122,9 @@ export function JourneyNodesSection() {
                   </div>
                   <div className="mt-3 grid grid-cols-3 gap-2">
                     {[
-                      '/products/lingzhi-3in1.jpg',
-                      '/products/ganozhi-soap.jpg',
-                      '/products/spirulina.jpg',
+                      '/products/lingzhi-3in1.webp',
+                      '/products/ganozhi-soap.webp',
+                      '/products/spirulina.webp',
                     ].map((src, i) => (
                       <div key={i} className="overflow-hidden rounded-xl border border-white/10">
                         <img src={src} alt="DXN" className="aspect-square w-full object-cover" />
@@ -182,8 +182,8 @@ export function JourneyNodesSection() {
 
               <div className="flex items-center justify-center gap-3 md:justify-start">
                 {[
-                  { img: '/products/lingzhi-black.jpg', label: t.journey.s3Card1 },
-                  { img: '/products/ganozhi-soap.jpg', label: t.journey.s3Card2 },
+                  { img: '/products/lingzhi-black.webp', label: t.journey.s3Card1 },
+                  { img: '/products/ganozhi-soap.webp', label: t.journey.s3Card2 },
                 ].map((item) => (
                   <div
                     key={item.label}

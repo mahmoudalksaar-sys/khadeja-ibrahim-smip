@@ -43,7 +43,7 @@ const COMPARISON_ROWS = [
 const REISHI_PREVIEW: ProductPreviewItem = {
   name: 'الفطر الريشي الأحمر (Ganoderma Lucidum)',
   tag: 'المكوّن الملكي الأساسي',
-  image: '/products/red-reishi.jpg',
+  image: '/products/red-reishi.webp',
   profit: 'منظومة إنتاج متكاملة 100%',
   reelIdea:
     'صوّر لقطة سريعة لفنجان قهوتك الصباحي مع سؤال تفاعلي: "هل تعلم أن هناك مكوناً طبيعياً يُستخدم منذ آلاف السنين ويُزرع اليوم بمنظومة متكاملة في أكثر من 180 دولة؟"',
@@ -54,7 +54,7 @@ const LIFESTYLE_PRODUCTS: ProductPreviewItem[] = [
   {
     name: 'قهوة لينجزي 3 بـ 1',
     tag: 'روتين القهوة الصباحي',
-    image: '/products/lingzhi-3in1.jpg',
+    image: '/products/lingzhi-3in1.webp',
     profit: '~$3 / عبوة',
     reelIdea:
       'لقطة عفوية لتحضير كوب القهوة الصباحي في 10 ثوانٍ أثناء بدء يومك، مع تعليق صادق حول مذاقها الخفيف وروتينك الصباحي ووضع رابط المتجر في البايو.',
@@ -63,7 +63,7 @@ const LIFESTYLE_PRODUCTS: ProductPreviewItem[] = [
   {
     name: 'قهوة لينجزي السوداء',
     tag: 'طاقة وتركيز يومي',
-    image: '/products/lingzhi-black.jpg',
+    image: '/products/lingzhi-black.webp',
     profit: 'مفضلة عشاق القهوة',
     reelIdea:
       'صوّر لحظة عملك على اللابتوب أو قبل التمرين مع كوب القهوة السوداء: "رفيقي اليومي للتركيز بدون سكر مضاف — الرابط لمن سألني عنها في البايو."',
@@ -72,7 +72,7 @@ const LIFESTYLE_PRODUCTS: ProductPreviewItem[] = [
   {
     name: 'صابونة جانوزي',
     tag: 'العناية الطبيعية بالبشرة',
-    image: '/products/ganozhi-soap.jpg',
+    image: '/products/ganozhi-soap.webp',
     profit: 'روتين عناية يومي',
     reelIdea:
       'فيديو "Get Ready With Me" قصير تستعرض فيه خطوات العناية الصباحية البسيطة، وتذكر صابونة جانوزي كجزء طبيعي من روتينك اليومي.',
@@ -81,7 +81,7 @@ const LIFESTYLE_PRODUCTS: ProductPreviewItem[] = [
   {
     name: 'سبيرولينا DXN',
     tag: 'المكملات واللياقة',
-    image: '/products/spirulina.jpg',
+    image: '/products/spirulina.webp',
     profit: 'خيار الرياضيين',
     reelIdea:
       'مقطع سريع بعد التمرين أو مع وجبة الفطور توضّح فيه كيف تهتم بعاداتك الغذائية اليومية ومكملاتك الطبيعية بصدق وشفافية.',
@@ -296,7 +296,7 @@ export function TransformationSection() {
                   className="group relative block aspect-square w-full cursor-pointer overflow-hidden rounded-2xl border border-[#D4AF37]/40 bg-[#180B33] text-right shadow-[0_14px_38px_rgba(0,0,0,0.5)]"
                 >
                   <img
-                    src="/products/red-reishi.jpg"
+                    src="/products/red-reishi.webp"
                     alt="الفطر الريشي الأحمر Ganoderma Lucidum"
                     loading="lazy"
                     className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
