@@ -8,6 +8,11 @@ export const BRAND_CONFIG = {
   email: 'ki@khadija-ibrahim.com',
   instantRegisterUrl: 'https://eworld.dxn2u.com/r/?c=820183225&l=ar',
   logoPath: '/logo.webp',
+  /**
+   * Private VIP Intro Video URL for /vip page.
+   * Supports: YouTube URL, Vimeo URL, Google Drive share URL, or direct MP4/WebM path (e.g. '/videos/intro.mp4').
+   */
+  vipVideoUrl: '',
 };
 
 export function buildWhatsAppUrl(message: string): string {

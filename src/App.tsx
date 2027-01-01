@@ -31,6 +31,9 @@ const FaqAndApplySection = lazy(() =>
 const AdminInvitePage = lazy(() =>
   import('./components/AdminInvitePage').then((m) => ({ default: m.AdminInvitePage })),
 );
+const PrivateVipPage = lazy(() =>
+  import('./components/PrivateVipPage').then((m) => ({ default: m.PrivateVipPage })),
+);
 
 export function App() {
   const [loadProgress, setLoadProgress] = useState(0);
@@ -46,15 +49,26 @@ export function App() {
   }, []);
 
   // Dedicated private VIP Google Meet Invitation panel route (/invite)
-  const isInviteRoute =
-    typeof window !== 'undefined' &&
-    (window.location.pathname === '/invite' || window.location.pathname === '/invite/');
+  const pathname = typeof window !== 'undefined' ? window.location.pathname : '/';
+  const isInviteRoute = pathname === '/invite' || pathname === '/invite/';
+  const isVipRoute = pathname === '/vip' || pathname === '/vip/';
 
   if (isInviteRoute) {
     return (
       <Suspense fallback={<div className="min-h-screen bg-[#0B0418]" />}>
         <AdminInvitePage />
       </Suspense>
+    );
+  }
+
+  // Dedicated private unlisted video + Google Meet booking page (/vip)
+  if (isVipRoute) {
+    return (
+      <AppProvider>
+        <Suspense fallback={<div className="min-h-screen bg-[#120826]" />}>
+          <PrivateVipPage />
+        </Suspense>
+      </AppProvider>
     );
   }
 
